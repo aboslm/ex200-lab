@@ -1,0 +1,23 @@
+# VM runtime: disks, seed ISO, private SSH key, logs
+lab/vm/
+*.qcow2
+*.iso
+*.raw
+
+# Downloaded third-party binaries and JS assets
+lab/bin/
+lab/web/assets/
+
+# keys and secrets
+id_ed25519
+id_ed25519.pub
+*.key
+*.pem
+.env
+.env.*
+
+# noise
+__pycache__/
+*.pyc
+*.log
+.DS_Store

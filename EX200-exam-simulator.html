@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EX200 — RHCSA Practice Exam</title>
+<link rel="stylesheet" href="/assets/xterm.css">
+<script src="/assets/xterm.js"></script>
+<script src="/assets/addon-fit.js"></script>
+<style>
+  :root{
+    --red:#ee0000; --ink:#151515; --muted:#6a6e73; --line:#d2d2d2;
+    --bg:#f0f0f0; --card:#fff; --ok:#3e8635; --warn:#c58c00;
+    --term:#0d1117; --term-text:#e6edf3; --term-green:#7ee787;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font:15px/1.55 "Red Hat Text",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh;
+  }
+  code,pre,.mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+  .topbar{
+    position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;
+    height:58px;padding:0 20px;background:#151515;color:#fff;
+    box-shadow:0 1px 0 #000;
+  }
+  .brand{font-weight:700;letter-spacing:.2px;white-space:nowrap}
+  .brand .rh{color:#ff4d4d}
+  .brand .sub{color:#9a9a9a;font-weight:400;font-size:12px;margin-left:6px;text-transform:uppercase;letter-spacing:1px}
+  .meta{color:#a8a8a8;font-size:12.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .timer{
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;font-weight:700;
+    background:#262626;border:1px solid #3a3a3a;border-radius:6px;padding:5px 12px;min-width:104px;text-align:center;
+  }
+  .timer.low{color:#ffb3b3;border-color:#7a1f1f;background:#3a1010}
+  .timer.done{color:#9a9a9a}
+  .btn{
+    appearance:none;border:1px solid transparent;border-radius:6px;cursor:pointer;
+    font:inherit;font-weight:600;padding:8px 14px;background:#e7e7e7;color:#151515;
+    transition:background .12s,border-color .12s;
+  }
+  .btn:hover{background:#dcdcdc}
+  .btn.primary{background:var(--red);color:#fff}
+  .btn.primary:hover{background:#c90000}
+  .btn.primary:disabled{background:#5a5a5a;color:#aaa;cursor:not-allowed}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+  .btn.ghost:hover{background:#eee}
+  .btn.ghost.primary{background:var(--warn);border-color:var(--warn);color:#fff}
+  .btn.ghost.primary:hover{background:#a97a00}
+  .btn.big{font-size:16px;padding:12px 22px}
+  .btn.link{background:none;border:none;color:var(--muted);text-decoration:underline;padding:6px;font-weight:500}
+  .btn.dark{background:#2b2b2b;color:#fff;border:1px solid #4a4a4a}
+  .btn.dark:hover{background:#3a3a3a}
+  .term-card{max-width:1200px;height:84vh;max-height:84vh}
+  #xterm{flex:1;min-height:0;background:#0d1117;padding:6px;overflow:hidden}
+  .term-note{font-size:12px;color:#9a9a9a;margin-left:10px;margin-right:auto}
+  .shell{display:flex;min-height:calc(100vh - 58px)}
+  .sidebar{
+    width:270px;flex:0 0 270px;background:#fafafa;border-right:1px solid var(--line);
+    padding:16px 12px 24px;overflow:auto;max-height:calc(100vh - 58px);position:sticky;top:58px;
+  }
+  .side-head{padding:0 6px 12px}
+  .progress-label{font-size:12.5px;color:var(--muted);margin-bottom:7px}
+  .bar{height:6px;background:#e3e3e3;border-radius:99px;overflow:hidden}
+  .bar>div{height:100%;width:0;background:var(--ok);transition:width .2s}
+  .hostgroup{margin:14px 0 4px;padding:0 6px;font-size:11px;letter-spacing:1.2px;color:#8a8d90;text-transform:uppercase;font-weight:700}
+  .qitem{
+    display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:none;
+    border-radius:6px;padding:8px 9px;cursor:pointer;font:inherit;color:var(--ink);
+  }
+  .qitem:hover{background:#ededed}
+  .qitem.active{background:#e6e6e6;box-shadow:inset 3px 0 0 var(--red)}
+  .qitem .num{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#6a6e73;width:26px}
+  .qitem .ttl{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot{width:8px;height:8px;border-radius:50%;background:#cfcfcf;flex:0 0 8px}
+  .dot.answered{background:var(--ok)}
+  .dot.flagged{background:var(--warn)}
+  .side-foot{margin-top:18px;padding:12px 6px 0;border-top:1px solid var(--line)}
+  .reflink{display:block;font-size:12.5px;color:#a30000;text-decoration:none;padding:3px 6px}
+  .reflink:hover{text-decoration:underline}
+  .main{flex:1;min-width:0;padding:28px 34px 60px}
+  .screen{max-width:940px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:30px 34px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .kicker{color:var(--red);font-weight:700;font-size:12px;letter-spacing:1.4px;text-transform:uppercase}
+  h1{font-size:30px;margin:6px 0 6px;letter-spacing:-.4px}
+  .lead{color:var(--muted);margin:0 0 18px;font-size:16px}
+  .instr{border-top:1px solid var(--line);margin-top:10px;padding-top:16px}
+  .instr h3{font-size:16px;margin:0 0 8px}
+  .instr p{margin:6px 0}
+  .instr ol,.instr ul{padding-left:22px;margin:8px 0}
+  .instr li{margin:4px 0}
+  table.sys{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:13.5px}
+  table.sys th,table.sys td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+  table.sys th{background:#f4f4f4;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#555}
+  .check{display:flex;gap:9px;align-items:flex-start;margin:18px 0 8px;color:#333}
+  .check input{margin-top:3px}
+  .fine{color:var(--muted);font-size:12.5px;margin-top:16px}
+  .qhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .crumb{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .points{background:#fde8e8;color:#a30000;border:1px solid #f5c2c2;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+  h2{font-size:23px;margin:2px 0 14px;letter-spacing:-.2px}
+  .prompt p{margin:10px 0}
+  .prompt ul,.prompt ol{margin:10px 0;padding-left:22px}
+  .prompt li{margin:5px 0}
+  .prompt code, .answer code, .instr code{background:#eee;border:1px solid #ddd;border-radius:4px;padding:1px 5px;font-size:.9em}
+  .terminal{border:1px solid #2a2f3a;border-radius:9px;overflow:hidden;margin:20px 0 16px;background:var(--term)}
+  .term-bar{display:flex;align-items:center;gap:10px;background:#161b22;border-bottom:1px solid #2a2f3a;padding:8px 12px;color:#9aa4b2;font-size:12px}
+  .dots{display:flex;gap:5px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:#3a3f4b;display:block}
+  .dots i:nth-child(1){background:#ff5f56}.dots i:nth-child(2){background:#ffbd2e}.dots i:nth-child(3){background:#27c93f}
+  .term-bar .host{color:#c9d1d9;font-family:ui-monospace,Menlo,monospace}
+  .term-note{margin-left:auto;color:#6e7681;font-size:11px;white-space:nowrap}
+  .term-body{display:flex;gap:8px;padding:12px 14px 14px;align-items:flex-start}
+  .prompt-char{color:var(--term-green);font-family:ui-monospace,Menlo,monospace;font-size:13.5px;padding-top:6px;white-space:nowrap}
+  #answer{
+    flex:1;min-height:150px;resize:vertical;background:transparent;border:none;outline:none;
+    color:var(--term-text);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55;
+    caret-color:var(--term-green);
+  }
+  #answer::placeholder{color:#5b6470}
+  .qfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .nav{display:flex;gap:8px}
+  .answer{margin-top:18px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .answer summary{cursor:pointer;padding:10px 14px;font-weight:700;color:#333}
+  .answer>div{padding:0 16px 14px;border-top:1px solid var(--line)}
+  .answer pre{background:#0d1117;color:#e6edf3;padding:12px 14px;border-radius:7px;overflow:auto;font-size:13px;line-height:1.5}
+  .answer p{margin:10px 0}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
+  .checkresult{border:1px solid var(--line);border-radius:8px;padding:12px 16px;background:#fff;margin:12px 0}
+  .checkresult h4{margin:0 0 8px;font-size:14px}
+  .checklist{list-style:none;padding:0;margin:0}
+  .checklist li{padding:3px 0;font-size:13.5px}
+  .checklist li.ok{color:#1e5b1a}
+  .checklist li.no{color:#a30000}
+  .checklist li.warn{color:#8a5a00}
+  .checknote{color:var(--muted);font-size:12px;margin:9px 0 0}
+  .learn{border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px 18px 16px;margin:14px 0}
+  .learn h3{font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:#6a6e73;margin:18px 0 6px}
+  .learn h3:first-child{margin-top:8px}
+  .learn p{margin:6px 0}
+  .learn ol,.learn ul{padding-left:22px;margin:6px 0}
+  .learn li{margin:4px 0}
+  .learn pre{background:#0d1117;color:#e6edf3;padding:10px 12px;border-radius:6px;overflow:auto;font-size:12.5px;line-height:1.5;margin:8px 0 4px}
+  .hintbox{margin:10px 0}
+  .hint{background:#fff8e1;border:1px solid #f0d58c;border-radius:6px;padding:8px 12px;margin:6px 0;font-size:13.5px}
+  .runhint{color:var(--muted);font-size:12.5px;margin:2px 0 0}
+  kbd{background:#eee;border:1px solid #ccc;border-bottom-width:2px;border-radius:4px;padding:0 4px;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+  .modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px}
+  .modal[hidden]{display:none}
+  .modal-card{background:#fff;border-radius:10px;max-width:900px;width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;border-radius:10px 10px 0 0}
+  .modal-body{padding:8px 22px 22px;overflow:auto}
+  .modal-body pre{background:#0d1117;color:#e6edf3;padding:12px 14px;border-radius:7px;overflow:auto;font-size:13px;line-height:1.5}
+  .modal-body code{background:#eee;border:1px solid #ddd;border-radius:4px;padding:1px 5px;font-size:.9em}
+  .modal-body pre code{background:none;border:none;padding:0}
+  .modal-body h4{margin:18px 0 6px}
+  .answer ul,.answer ol{padding-left:22px}
+  .score{display:flex;align-items:center;gap:14px;margin:8px 0 18px}
+  .score .num{font-size:40px;font-weight:800;letter-spacing:-1px}
+  .badge{border-radius:99px;padding:4px 12px;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+  .badge.pass{background:#e7f4e6;color:#1e5b1a;border:1px solid #b7dfb4}
+  .badge.fail{background:#fde8e8;color:#a30000;border:1px solid #f5c2c2}
+  table.res{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0}
+  table.res th,table.res td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+  table.res th{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:#6a6e73}
+  table.res tr.ansrow td{background:#fafafa;border-bottom:1px solid var(--line)}
+  table.res details summary{cursor:pointer;color:#a30000;font-weight:600}
+  table.res pre{background:#0d1117;color:#e6edf3;padding:10px 12px;border-radius:6px;overflow:auto;font-size:12.5px;line-height:1.5}
+  .res-wrap{max-width:1040px}
+  @media (max-width:900px){
+    .sidebar{display:none}
+    .main{padding:20px 16px 50px}
+    .card{padding:22px 18px}
+    .meta{display:none}
+    .term-note{display:none}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="rh">Red Hat</span> EX200<span class="sub">practice</span></div>
+  <div class="meta">RHCSA · RHEL 9 · 300 points · pass 210</div>
+  <div class="timer" id="timer">3:00:00</div>
+  <button class="btn dark" id="termBtn">Live terminal</button>
+  <button class="btn primary" id="submitBtn" disabled>Submit exam</button>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-head">
+      <div class="progress-label"><span id="answeredCount">0</span> / 22 answered</div>
+      <div class="bar"><div id="progressBar"></div></div>
+    </div>
+    <div id="qlist"></div>
+    <div class="side-foot">
+      <a class="reflink" href="/EX200-memorize-vs-understand.html" target="_blank" rel="noopener">Memorize vs understand</a>
+      <a class="reflink" href="/EX200-answers-in-order.html" target="_blank" rel="noopener">All answers (in order)</a>
+      <a class="reflink" href="/EX200-real-exam-vs-lab.html" target="_blank" rel="noopener">Real exam vs this lab</a>
+      <button class="btn link" id="resetBtn">Reset exam</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section id="startScreen" class="screen">
+      <div class="card">
+        <div class="kicker">Red Hat Certified System Administrator</div>
+        <h1>EX200 · Practice Exam</h1>
+        <p class="lead">A full-length simulation: 22 performance tasks, two systems, three hours, 300 points.</p>
+        
+<div class="instr">
+  <h3>Candidate instructions — read first</h3>
+  <p>You have two systems. Both are reachable over the exam network.</p>
+  <table class="sys">
+    <thead><tr><th>System</th><th>FQDN</th><th>Address</th></tr></thead>
+    <tbody>
+      <tr><td>servera</td><td>servera.lab.example.com</td><td>172.25.250.10</td></tr>
+      <tr><td>serverb</td><td>serverb.lab.example.com</td><td>172.25.250.11</td></tr>
+    </tbody>
+  </table>
+  <ol>
+    <li>The <code>root</code> password on <strong>servera</strong> is <code>redhat</code>.
+        The <code>root</code> password on <strong>serverb</strong> is unknown and must be reset.</li>
+    <li>Networking on <strong>servera</strong> must be configured. On <strong>serverb</strong> it is already done.</li>
+    <li>Configure chrony on <strong>servera only</strong>.</li>
+    <li>Repositories must be configured on <strong>both</strong> systems.</li>
+    <li>There is <strong>no internet access</strong>. The only content source is
+        <code>http://content.example.com/rhel9/</code>.</li>
+    <li>Firewall and SELinux are enabled and enforcing. Do not disable them.</li>
+    <li><code>vim</code> is not installed. Use <code>vi</code>.</li>
+    <li>All configuration must survive a reboot unless a task says otherwise.</li>
+  </ol>
+</div>
+
+        <label class="check"><input type="checkbox" id="studyMode"> <span><strong>Study mode</strong> — open the explanation and answer for each task</span></label>
+        <button class="btn primary big" id="startBtn">Start exam</button>
+        <p class="fine">The answer box is your notebook. Click <strong>Live terminal</strong> at the top for a real root shell on the Rocky 9 VM — commands there actually run.</p>
+      </div>
+    </section>
+
+    <section id="questionScreen" class="screen" hidden>
+      <div class="qhead">
+        <div class="crumb" id="crumb"></div>
+        <div class="points" id="points"></div>
+      </div>
+      <h2 id="qtitle"></h2>
+      <div class="prompt" id="prompt"></div>
+
+      <div class="terminal">
+        <div class="term-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="host" id="termHost">root@servera</span>
+          <span class="term-note">simulated terminal — commands are recorded, not executed</span>
+        </div>
+        <div class="term-body">
+          <span class="prompt-char" id="promptChar">[root@servera ~]#</span>
+          <textarea id="answer" spellcheck="false" placeholder="type your commands or notes here..."></textarea>
+        </div>
+      </div>
+
+      <div class="qfoot">
+        <button class="btn ghost" id="flagBtn">⚑ Flag for review</button>
+        <div class="nav">
+          <button class="btn ghost" id="prevBtn">← Previous</button>
+          <button class="btn primary" id="nextBtn">Save &amp; next →</button>
+        </div>
+      </div>
+
+      <div class="tools">
+        <button class="btn primary" id="checkBtn">Check my answer</button>
+        <button class="btn ghost" id="learnBtn">Learn this task</button>
+        <button class="btn ghost" id="hintBtn">Hint</button>
+        <button class="btn ghost" id="answerBtn">Answer key</button>
+      </div>
+      <p class="runhint">This is a command editor, not a shell. Use <strong>Live terminal</strong> to run commands for real, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd> / <strong>Check my answer</strong> to validate them.</p>
+      <div id="checkResult" class="checkresult" hidden></div>
+      <div id="hintBox" class="hintbox"></div>
+      <div id="learnPanel" class="learn" hidden></div>
+    </section>
+
+    <section id="resultsScreen" class="screen res-wrap" hidden>
+      <div class="card">
+        <div class="kicker">Exam complete</div>
+        <h1>Your result</h1>
+        <div class="score">
+          <div class="num" id="scoreNum">0</div>
+          <div>
+            <div style="color:#6a6e73;font-size:13px">out of 300 · pass mark 210</div>
+            <span class="badge" id="passBadge">—</span>
+          </div>
+        </div>
+        <p>Tick each task you completed correctly. Partial credit is allowed on multi-part tasks.</p>
+        <table class="res">
+          <thead><tr><th>#</th><th>System</th><th>Task</th><th>Pts</th><th>Done</th></tr></thead>
+          <tbody id="resultBody"></tbody>
+        </table>
+        <button class="btn ghost" id="resetBtn2">Reset exam</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const TASKS = [{"id": "Q1", "title": "Static networking", "points": 15, "host": "servera", "prompt": "<p>Configure servera with these persistent settings:<\/p>\n<ul>\n<li>Hostname: <code>servera.lab.example.com<\/code><\/li>\n<li>IPv4 address: <code>172.25.250.10/24<\/code><\/li>\n<li>Gateway: <code>172.25.250.254<\/code><\/li>\n<li>DNS: <code>172.25.250.254<\/code><\/li>\n<li>Method: manual (no DHCP)<\/li>\n<\/ul>\n<p>The settings must still be active after a reboot.<\/p>", "answer": "<pre><code>hostnamectl set-hostname servera.lab.example.com\n\nnmcli connection show                       # find your connection name\nnmcli connection modify &quot;Wired connection 1&quot; \\\n  ipv4.method manual \\\n  ipv4.addresses 172.25.250.10/24 \\\n  ipv4.gateway 172.25.250.254 \\\n  ipv4.dns 172.25.250.254\nnmcli connection up &quot;Wired connection 1&quot;\n\n# Verify\nip -4 addr show\nip route\ncat /etc/resolv.conf\nhostname -f<\/code><\/pre>\n<p>Persistent check: <code>nmcli -g ipv4.method connection show &quot;Wired connection 1&quot;<\/code> must return <code>manual<\/code>.<\/p>\n<p><code>nmtui<\/code> is also acceptable if the interface is the only one configured.<\/p>", "memorize": ["`nmcli connection show` to get the profile name.", "`nmcli connection modify \"<name>\" ipv4.method manual ipv4.addresses A/24 ipv4.gateway G ipv4.dns D`", "`nmcli connection up \"<name>\"`", "`hostnamectl set-hostname servera.lab.example.com`", "Files: `/etc/hostname`, `/etc/NetworkManager/system-connections/`"], "understand": ["The saved connection profile is the persistent config; the live interface is separate.", "`ip addr add` works now but disappears on reboot.", "Manual method requires address, gateway and DNS together.", "`hostnamectl` writes `/etc/hostname`; it does not create DNS records.", "Verify persistence on the profile, not just the running address."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>A server&#x27;s address must be predictable. DHCP can hand out a different address after a lease expires, and then SSH, DNS and firewall rules silently break. The exam checks the saved connection profile, not just the address in the running kernel.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>nmcli connection show<\/code> to get the profile name.<\/li><li><code>nmcli connection modify &quot;&lt;name&gt;&quot; ipv4.method manual ipv4.addresses A/24 ipv4.gateway G ipv4.dns D<\/code><\/li><li><code>nmcli connection up &quot;&lt;name&gt;&quot;<\/code><\/li><li><code>hostnamectl set-hostname servera.lab.example.com<\/code><\/li><li>Files: <code>/etc/hostname<\/code>, <code>/etc/NetworkManager/system-connections/<\/code><\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li>The saved connection profile is the persistent config; the live interface is separate.<\/li><li><code>ip addr add<\/code> works now but disappears on reboot.<\/li><li>Manual method requires address, gateway and DNS together.<\/li><li><code>hostnamectl<\/code> writes <code>/etc/hostname<\/code>; it does not create DNS records.<\/li><li>Verify persistence on the profile, not just the running address.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Find the connection name with <code>nmcli connection show<\/code>.<\/li>\n<li>Set method, address, gateway and DNS on that profile.<\/li>\n<li>Apply it with <code>nmcli connection up<\/code>.<\/li>\n<li>Set the persistent hostname with <code>hostnamectl<\/code>.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>nmcli connection show<\/code><\/pre>\n<p>Lists profiles and shows which one is active. Use the NAME column, not the device name.<\/p>\n<pre><code>nmcli connection modify &quot;&lt;name&gt;&quot; ipv4.method manual ipv4.addresses 172.25.250.10/24 ipv4.gateway 172.25.250.254 ipv4.dns 172.25.250.254<\/code><\/pre>\n<p>Writes the values into the profile. The interface does not change yet.<\/p>\n<pre><code>nmcli connection up &quot;&lt;name&gt;&quot;<\/code><\/pre>\n<p>Applies the profile. If you are connected over SSH to the old address, your session drops; reconnect to the new IP.<\/p>\n<pre><code>hostnamectl set-hostname servera.lab.example.com<\/code><\/pre>\n<p>Writes /etc/hostname and updates the running hostname. It does not create a DNS record.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>ip -4 addr show<\/code> shows the address on the interface.<\/li>\n<li><code>ip route<\/code> shows <code>default via 172.25.250.254<\/code>.<\/li>\n<li><code>hostname -f<\/code> returns the FQDN.<\/li>\n<li><code>nmcli -g ipv4.method connection show &quot;&lt;name&gt;&quot;<\/code> prints <code>manual<\/code>.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Using <code>ip addr add<\/code> — works now, gone after reboot.<\/li>\n<li>Forgetting <code>ipv4.dns<\/code>, so name resolution fails.<\/li>\n<li>Editing the wrong connection (for example <code>lo<\/code>).<\/li>\n<li>Setting only the short hostname.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>nmcli connection show<\/code> gives you the exact profile name.<\/li>\n<li><code>nmcli connection show &quot;&lt;name&gt;&quot; | grep ipv4<\/code> shows what is saved.<\/li>\n<li>Persistence means the profile says <code>manual<\/code>, not the live interface.<\/li>\n<\/ul><\/div>", "hints": ["`nmcli connection show` gives you the exact profile name.", "`nmcli connection show \"<name>\" | grep ipv4` shows what is saved.", "Persistence means the profile says `manual`, not the live interface."], "checks": {"must": [["hostnamectl|set-hostname", "set the persistent hostname"], ["172\\.25\\.250\\.10", "set the address 172.25.250.10/24"], ["172\\.25\\.250\\.254", "set the gateway and/or DNS to .254"], ["nmcli|nmtui", "use nmcli or nmtui"], ["manual", "set the method to manual"]], "bad": [["ipv4\\.method\\s+dhcp", "the profile is still DHCP"], ["ip\\s+addr\\s+add", "`ip addr add` is not persistent"]]}}, {"id": "Q2", "title": "Software repositories", "points": 15, "host": "servera", "prompt": "<p>Configure DNF on <strong>both servera and serverb<\/strong> so that two repositories are available and enabled:<\/p>\n<ul>\n<li>BaseOS: <code>http://content.example.com/rhel9/BaseOS<\/code><\/li>\n<li>AppStream: <code>http://content.example.com/rhel9/AppStream<\/code><\/li>\n<\/ul>\n<p>GPG checking must be disabled. Verify with <code>dnf repolist<\/code>.<\/p>", "answer": "<p>On <strong>both<\/strong> systems create <code>/etc/yum.repos.d/exam.repo<\/code>:<\/p>\n<pre><code>[baseos]\nname=BaseOS\nbaseurl=http://content.example.com/rhel9/BaseOS\nenabled=1\ngpgcheck=0\n\n[appstream]\nname=AppStream\nbaseurl=http://content.example.com/rhel9/AppStream\nenabled=1\ngpgcheck=0<\/code><\/pre>\n<pre><code>dnf clean all\ndnf repolist<\/code><\/pre>\n<p>Both <code>baseos<\/code> and <code>appstream<\/code> must appear. A repo that is defined but disabled fails the task.<\/p>", "memorize": ["Directory: `/etc/yum.repos.d/` and a file ending in `.repo`.", "Keys: `[section]`, `name=`, `baseurl=`, `enabled=1`, `gpgcheck=0`.", "`dnf clean all` then `dnf repolist`."], "understand": ["`baseurl` must point at the directory that contains `repodata/`, not at `repodata`.", "DNF caches metadata; `clean all` forces a refresh.", "`gpgcheck=1` needs the repo's key imported first.", "BaseOS and AppStream are separate repos; many packages live in AppStream.", "A URL typo shows up as a 404 on `repomd.xml`."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>Every package install goes through a repository. If a repo is wrong or disabled, <code>dnf install<\/code> fails, and most later tasks depend on installing something.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li>Directory: <code>/etc/yum.repos.d/<\/code> and a file ending in <code>.repo<\/code>.<\/li><li>Keys: <code>[section]<\/code>, <code>name=<\/code>, <code>baseurl=<\/code>, <code>enabled=1<\/code>, <code>gpgcheck=0<\/code>.<\/li><li><code>dnf clean all<\/code> then <code>dnf repolist<\/code>.<\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li><code>baseurl<\/code> must point at the directory that contains <code>repodata/<\/code>, not at <code>repodata<\/code>.<\/li><li>DNF caches metadata; <code>clean all<\/code> forces a refresh.<\/li><li><code>gpgcheck=1<\/code> needs the repo&#x27;s key imported first.<\/li><li>BaseOS and AppStream are separate repos; many packages live in AppStream.<\/li><li>A URL typo shows up as a 404 on <code>repomd.xml<\/code>.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Create <code>/etc/yum.repos.d/exam.repo<\/code>.<\/li>\n<li>Add one <code>[section]<\/code> per repo with <code>baseurl<\/code>, <code>enabled=1<\/code>, <code>gpgcheck=0<\/code>.<\/li>\n<li>Clear the cache and list the repos.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>vi /etc/yum.repos.d/exam.repo<\/code><\/pre>\n<p>The filename must end in <code>.repo<\/code>; DNF ignores other extensions.<\/p>\n<pre><code>[baseos]\nname=BaseOS\nbaseurl=http://content.example.com/rhel9/BaseOS\nenabled=1\ngpgcheck=0<\/code><\/pre>\n<p>One section per repository. <code>baseurl<\/code> points at the directory that contains <code>repodata/<\/code>.<\/p>\n<pre><code>[appstream]\nname=AppStream\nbaseurl=http://content.example.com/rhel9/AppStream\nenabled=1\ngpgcheck=0<\/code><\/pre>\n<p>AppStream holds many packages, including httpd and tuned.<\/p>\n<pre><code>dnf clean all &amp;&amp; dnf repolist<\/code><\/pre>\n<p>Drops cached metadata and asks every enabled repo for its package list.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>dnf repolist<\/code> lists <code>baseos<\/code> and <code>appstream<\/code>.<\/li>\n<li><code>curl -I http://content.example.com/rhel9/BaseOS/repodata/repomd.xml<\/code> returns 200.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li><code>gpgcheck=1<\/code> with no imported key — every package fails.<\/li>\n<li>A typo or trailing slash in the URL.<\/li>\n<li><code>enabled=0<\/code>.<\/li>\n<li>Configuring only BaseOS and forgetting AppStream.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>dnf repolist --all<\/code> also shows disabled repos.<\/li>\n<li><code>baseurl<\/code> is the folder containing <code>repodata<\/code>, not the <code>repodata<\/code> folder itself.<\/li>\n<\/ul><\/div>", "hints": ["`dnf repolist --all` also shows disabled repos.", "`baseurl` is the folder containing `repodata`, not the `repodata` folder itself."], "checks": {"must": [["yum\\.repos\\.d|\\.repo", "create a .repo file"], ["[Bb]ase[Oo][Ss]|baseos", "BaseOS repo"], ["[Aa]pp[Ss]tream|appstream", "AppStream repo"], ["baseurl", "set baseurl"], ["enabled\\s*=\\s*1|enabled=1", "enable the repos"], ["gpgcheck\\s*=\\s*0|gpgcheck=0", "disable gpgcheck"]], "bad": [["gpgcheck\\s*=\\s*1", "gpgcheck=1 will fail without an imported key"]]}}, {"id": "Q3", "title": "Users and groups", "points": 25, "host": "servera", "prompt": "<p>Create the following:<\/p>\n<ul>\n<li>Group <code>sysadmins<\/code><\/li>\n<li>User <code>lisa<\/code>, secondary group <code>sysadmins<\/code><\/li>\n<li>User <code>alex<\/code>, secondary group <code>sysadmins<\/code><\/li>\n<li>User <code>bob<\/code>, <strong>no interactive shell<\/strong>, and <strong>not<\/strong> a member of <code>sysadmins<\/code><\/li>\n<li>Password for <code>lisa<\/code>, <code>alex<\/code>, and <code>bob<\/code> must be <code>f0rgetme<\/code><\/li>\n<\/ul>", "answer": "<pre><code>groupadd sysadmins\nuseradd -G sysadmins lisa\nuseradd -G sysadmins alex\nuseradd -s /sbin/nologin bob\n\necho f0rgetme | passwd --stdin lisa\necho f0rgetme | passwd --stdin alex\necho f0rgetme | passwd --stdin bob<\/code><\/pre>\n<p>Verify:<\/p>\n<pre><code>id lisa          # groups must include sysadmins\nid alex\ngetent passwd bob   # shell must be /sbin/nologin\nid bob           # must NOT list sysadmins<\/code><\/pre>\n<p>Common mistakes: putting <code>bob<\/code> in <code>sysadmins<\/code>, or making <code>sysadmins<\/code> his primary group (<code>-g<\/code> instead of <code>-G<\/code>).<\/p>", "memorize": ["`groupadd sysadmins`", "`useradd -G sysadmins lisa` — `-G` is secondary.", "`useradd -s /sbin/nologin bob`", "`passwd --stdin` (or `passwd`).", "Verify with `id`, `getent passwd`, `getent group`."], "understand": ["`-G` adds a supplementary group; `-g` changes the primary group.", "`nologin` blocks interactive login but the account can still own files and run services.", "Most users get a private group with the same name (UPG).", "Membership lives in `/etc/group`; `id` shows effective groups.", "Existing sessions need a re-login to pick up new groups."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>Groups grant access at scale. A user&#x27;s secondary group adds access without changing their primary group. A nologin shell blocks interactive login but still allows services.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>groupadd sysadmins<\/code><\/li><li><code>useradd -G sysadmins lisa<\/code> — <code>-G<\/code> is secondary.<\/li><li><code>useradd -s /sbin/nologin bob<\/code><\/li><li><code>passwd --stdin<\/code> (or <code>passwd<\/code>).<\/li><li>Verify with <code>id<\/code>, <code>getent passwd<\/code>, <code>getent group<\/code>.<\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li><code>-G<\/code> adds a supplementary group; <code>-g<\/code> changes the primary group.<\/li><li><code>nologin<\/code> blocks interactive login but the account can still own files and run services.<\/li><li>Most users get a private group with the same name (UPG).<\/li><li>Membership lives in <code>/etc/group<\/code>; <code>id<\/code> shows effective groups.<\/li><li>Existing sessions need a re-login to pick up new groups.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Create the group.<\/li>\n<li>Create lisa and alex with <code>-G<\/code> (secondary group).<\/li>\n<li>Create bob with <code>-s /sbin/nologin<\/code> and no <code>-G<\/code>.<\/li>\n<li>Set all three passwords.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>groupadd sysadmins<\/code><\/pre>\n<p>Creates the group; the GID is chosen automatically.<\/p>\n<pre><code>useradd -G sysadmins lisa<\/code><\/pre>\n<p><code>-G<\/code> adds a supplementary group. Lisa&#x27;s primary group stays her own.<\/p>\n<pre><code>useradd -G sysadmins alex<\/code><\/pre>\n<p>The same for alex.<\/p>\n<pre><code>useradd -s /sbin/nologin bob<\/code><\/pre>\n<p>No interactive shell, and no <code>-G<\/code>, so bob is not in sysadmins.<\/p>\n<pre><code>echo f0rgetme | passwd --stdin lisa<\/code><\/pre>\n<p>Sets the password without a prompt. RHEL&#x27;s passwd supports --stdin.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>id lisa<\/code> and <code>id alex<\/code> include <code>sysadmins<\/code>.<\/li>\n<li><code>getent passwd bob<\/code> ends in <code>/sbin/nologin<\/code>.<\/li>\n<li><code>id bob<\/code> does not list <code>sysadmins<\/code>.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li><code>-g sysadmins<\/code> makes it the primary group — the task asks for secondary.<\/li>\n<li>Adding bob to sysadmins.<\/li>\n<li>Using <code>/bin/false<\/code> when the task says nologin.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>id &lt;user&gt;<\/code> shows primary and supplementary groups.<\/li>\n<li><code>getent group sysadmins<\/code> lists members, including those using it as primary.<\/li>\n<\/ul><\/div>", "hints": ["`id <user>` shows primary and supplementary groups.", "`getent group sysadmins` lists members, including those using it as primary."], "checks": {"must": [["groupadd\\s+sysadmins", "create the sysadmins group"], ["lisa", "create lisa"], ["alex", "create alex"], ["bob", "create bob"], ["nologin", "give bob a nologin shell"], ["passwd", "set the passwords"]], "bad": [["useradd[^\\n]*-G\\s+sysadmins[^\\n]*bob", "bob must not be in sysadmins"], ["useradd[^\\n]*-g\\s+sysadmins", "-g makes sysadmins the primary group; the task asks for secondary"]]}}, {"id": "Q4", "title": "Specific UID", "points": 10, "host": "servera", "prompt": "<p>Create user <code>contractor<\/code> with UID <strong>2500<\/strong> and password <code>Redhat123<\/code>.<\/p>", "answer": "<pre><code>useradd -u 2500 contractor\necho Redhat123 | passwd --stdin contractor\nid contractor<\/code><\/pre>", "memorize": ["`useradd -u 2500 contractor`", "Check with `id contractor` or `getent passwd contractor`."], "understand": ["UIDs are the kernel's identity; usernames are for humans.", "Fixed UIDs matter for NFS, shared storage and audit rules.", "If the UID is taken, `useradd` fails — check first."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>Some applications expect a fixed UID (shared storage, NFS, audit rules). <code>useradd -u<\/code> sets it; if the UID is already taken, the command fails.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>useradd -u 2500 contractor<\/code><\/li><li>Check with <code>id contractor<\/code> or <code>getent passwd contractor<\/code>.<\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li>UIDs are the kernel&#x27;s identity; usernames are for humans.<\/li><li>Fixed UIDs matter for NFS, shared storage and audit rules.<\/li><li>If the UID is taken, <code>useradd<\/code> fails — check first.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Check the UID is free.<\/li>\n<li>Create the user with <code>-u 2500<\/code>.<\/li>\n<li>Set the password.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>getent passwd 2500<\/code><\/pre>\n<p>Prints nothing if the UID is free.<\/p>\n<pre><code>useradd -u 2500 contractor<\/code><\/pre>\n<p>Creates the user with that exact UID.<\/p>\n<pre><code>echo Redhat123 | passwd --stdin contractor<\/code><\/pre>\n<p>Sets the password.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>id contractor<\/code> shows <code>uid=2500<\/code>.<\/li>\n<li><code>getent passwd contractor<\/code> shows the home directory and shell.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>UID already in use.<\/li>\n<li>Forgetting the password.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>id -u contractor<\/code> prints only the number.<\/li>\n<\/ul><\/div>", "hints": ["`id -u contractor` prints only the number."], "checks": {"must": [["useradd[^\\n]*-u\\s+2500", "create the user with UID 2500"], ["contractor", "create contractor"], ["passwd", "set the password"]], "bad": []}}, {"id": "Q5", "title": "Scheduled task", "points": 10, "host": "servera", "prompt": "<p>Configure a cron job for user <code>lisa<\/code> that runs <strong>every day at 17:30<\/strong> and executes:<\/p>\n<pre><code>logger &quot;RHCSA practice&quot;<\/code><\/pre>", "answer": "<pre><code>crontab -u lisa -e<\/code><\/pre>\n<p>Add:<\/p>\n<pre><code>30 17 * * * /usr/bin/logger &quot;RHCSA practice&quot;<\/code><\/pre>\n<p>Verify: <code>crontab -l -u lisa<\/code><\/p>\n<p>Notes: five time fields, then the command. <code>30 17<\/code> = 17:30. <code>logger<\/code> lives at <code>/usr/bin/logger<\/code>.<\/p>", "memorize": ["`crontab -u lisa -e`", "`30 17 * * * /usr/bin/logger \"RHCSA practice\"`", "`crontab -l -u lisa`"], "understand": ["Fields: minute, hour, day-of-month, month, day-of-week.", "`30 17` means 17:30; swapping them is invalid.", "cron's PATH is minimal; use absolute paths.", "User crontabs live in `/var/spool/cron/`.", "Output goes to logs/mail, not to your terminal."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>cron runs commands on a schedule. The five time fields are minute, hour, day-of-month, month, day-of-week, in that order. 17:30 is <code>30 17<\/code>.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>crontab -u lisa -e<\/code><\/li><li><code>30 17 * * * /usr/bin/logger &quot;RHCSA practice&quot;<\/code><\/li><li><code>crontab -l -u lisa<\/code><\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li>Fields: minute, hour, day-of-month, month, day-of-week.<\/li><li><code>30 17<\/code> means 17:30; swapping them is invalid.<\/li><li>cron&#x27;s PATH is minimal; use absolute paths.<\/li><li>User crontabs live in <code>/var/spool/cron/<\/code>.<\/li><li>Output goes to logs/mail, not to your terminal.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Edit lisa&#x27;s crontab as root.<\/li>\n<li>Add the line.<\/li>\n<li>List it back.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>crontab -u lisa -e<\/code><\/pre>\n<p>Edits lisa&#x27;s crontab without switching users.<\/p>\n<pre><code>30 17 * * * /usr/bin/logger &quot;RHCSA practice&quot;<\/code><\/pre>\n<p>At 17:30 every day, run logger. Absolute paths matter because cron&#x27;s PATH is minimal.<\/p>\n<pre><code>crontab -l -u lisa<\/code><\/pre>\n<p>Shows the installed job.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>crontab -l -u lisa<\/code> shows the line.<\/li>\n<li>After 17:30, <code>journalctl | grep &#x27;RHCSA practice&#x27;<\/code> shows the message.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Swapping minute and hour: <code>17 30<\/code> is invalid (hour 30).<\/li>\n<li>Using a bare command name that cron cannot find.<\/li>\n<li>Editing root&#x27;s crontab instead of lisa&#x27;s.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li>Five fields, then the command.<\/li>\n<li><code>30 17<\/code> means 30 minutes past 17:00.<\/li>\n<\/ul><\/div>", "hints": ["Five fields, then the command.", "`30 17` means 30 minutes past 17:00."], "checks": {"must": [["30\\s+17", "schedule 17:30 (30 17)"], ["logger", "run logger"], ["lisa|crontab\\s+-u\\s+lisa", "install it for lisa"]], "bad": [["^\\s*17\\s+30", "17 30 is the wrong order (hour 30 is invalid)"]]}}, {"id": "Q6", "title": "Collaborative directory", "points": 15, "host": "servera", "prompt": "<p>Create <code>/shared/sysadmins<\/code> with these properties:<\/p>\n<ul>\n<li>Group owner: <code>sysadmins<\/code><\/li>\n<li>Members of <code>sysadmins<\/code> can read, write, and enter it<\/li>\n<li>All other users have <strong>no<\/strong> access<\/li>\n<li>Files created inside automatically inherit the group <code>sysadmins<\/code><\/li>\n<\/ul>\n<p>(root always has access — that is expected.)<\/p>", "answer": "<pre><code>mkdir -p /shared/sysadmins\nchgrp sysadmins /shared/sysadmins\nchmod 2770 /shared/sysadmins\nls -ld /shared/sysadmins<\/code><\/pre>\n<p>Expected: <code>drwxrws--- root sysadmins<\/code>.<\/p>\n<p>The leading <code>2<\/code> in <code>2770<\/code> is setgid, which makes new files inherit the group. <code>chmod g+s<\/code> is equivalent. Note: setgid affects group inheritance; use <code>chmod 2770<\/code> or <code>chmod 2770<\/code> + verify — do not use <code>2775<\/code>.<\/p>", "memorize": ["`mkdir -p /shared/sysadmins`", "`chgrp sysadmins /shared/sysadmins`", "`chmod 2770 /shared/sysadmins`", "Verify: `ls -ld`, `stat -c '%a %G'`."], "understand": ["setgid (`2`) makes new files inherit the directory's group.", "`770` gives owner and group rwx; others nothing.", "The `s` in `drwxrws---` is the setgid bit.", "Without setgid, new files get the creator's primary group.", "root bypasses permissions; that is expected."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>Setgid (the leading <code>2<\/code> in <code>2770<\/code>) makes new files inherit the directory&#x27;s group. Without it, files get the creator&#x27;s primary group and other members lose access.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>mkdir -p /shared/sysadmins<\/code><\/li><li><code>chgrp sysadmins /shared/sysadmins<\/code><\/li><li><code>chmod 2770 /shared/sysadmins<\/code><\/li><li>Verify: <code>ls -ld<\/code>, <code>stat -c &#x27;%a %G&#x27;<\/code>.<\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li>setgid (<code>2<\/code>) makes new files inherit the directory&#x27;s group.<\/li><li><code>770<\/code> gives owner and group rwx; others nothing.<\/li><li>The <code>s<\/code> in <code>drwxrws---<\/code> is the setgid bit.<\/li><li>Without setgid, new files get the creator&#x27;s primary group.<\/li><li>root bypasses permissions; that is expected.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Create the directory.<\/li>\n<li>Change the group owner.<\/li>\n<li>Set mode 2770.<\/li>\n<li>Confirm the <code>s<\/code> in the group execute position.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>mkdir -p /shared/sysadmins<\/code><\/pre>\n<p>Creates the path.<\/p>\n<pre><code>chgrp sysadmins /shared/sysadmins<\/code><\/pre>\n<p>Sets the group owner.<\/p>\n<pre><code>chmod 2770 /shared/sysadmins<\/code><\/pre>\n<p><code>2<\/code> is setgid; <code>770<\/code> is rwx for owner and group, nothing for others.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>ls -ld /shared/sysadmins<\/code> shows <code>drwxrws---<\/code> and group <code>sysadmins<\/code>.<\/li>\n<li>Create a file as a member and run <code>ls -l<\/code>; its group is <code>sysadmins<\/code>.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li><code>2775<\/code> leaves other users with read and execute.<\/li>\n<li>Forgetting setgid, so new files get the wrong group.<\/li>\n<li>Changing the owner instead of the group.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li>The leading <code>2<\/code> is the setgid bit.<\/li>\n<li><code>stat -c &#x27;%a %G&#x27; /shared/sysadmins<\/code> gives mode and group in one line.<\/li>\n<\/ul><\/div>", "hints": ["The leading `2` is the setgid bit.", "`stat -c '%a %G' /shared/sysadmins` gives mode and group in one line."], "checks": {"must": [["mkdir[^\\n]*shared/sysadmins", "create /shared/sysadmins"], ["chgrp\\s+sysadmins|chown[^\\n]*:sysadmins", "set the group owner to sysadmins"], ["2770|g\\+s", "set setgid and mode 2770"]], "bad": [["2775|2777|777", "the mode gives other users access"]]}}, {"id": "Q7", "title": "Time synchronization", "points": 10, "host": "servera", "prompt": "<p>Configure servera as a chrony client of <code>classroom.example.com<\/code>. The service must be enabled at boot and currently running.<\/p>", "answer": "<p>Edit <code>/etc/chrony.conf<\/code>, add (or replace the pool lines with):<\/p>\n<pre><code>server classroom.example.com iburst<\/code><\/pre>\n<pre><code>systemctl enable --now chronyd\nchronyc sources -v\ntimedatectl<\/code><\/pre>\n<p>If a <code>pool<\/code> line remains pointing at an unreachable NTP pool, the client may still sync from <code>classroom<\/code>, but removing/staying consistent is cleaner.<\/p>", "memorize": ["`/etc/chrony.conf`: `server <host> iburst` (or `pool`).", "`systemctl enable --now chronyd`", "`chronyc sources -v`, `chronyc tracking`, `timedatectl`."], "understand": ["NTP corrects the clock gradually; `iburst` speeds the first exchange.", "`^*` is the selected source; `^+` is a candidate.", "Time matters for Kerberos, TLS, logs and clusters.", "`enable` = boot persistence; `--now` = start immediately."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>Time drift breaks Kerberos, TLS, logs and clusters. chrony keeps the clock in sync; <code>iburst<\/code> sends a burst at startup so the first sync is fast.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>/etc/chrony.conf<\/code>: <code>server &lt;host&gt; iburst<\/code> (or <code>pool<\/code>).<\/li><li><code>systemctl enable --now chronyd<\/code><\/li><li><code>chronyc sources -v<\/code>, <code>chronyc tracking<\/code>, <code>timedatectl<\/code>.<\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li>NTP corrects the clock gradually; <code>iburst<\/code> speeds the first exchange.<\/li><li><code>^*<\/code> is the selected source; <code>^+<\/code> is a candidate.<\/li><li>Time matters for Kerberos, TLS, logs and clusters.<\/li><li><code>enable<\/code> = boot persistence; <code>--now<\/code> = start immediately.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Add the server to <code>/etc/chrony.conf<\/code>.<\/li>\n<li>Enable and start chronyd.<\/li>\n<li>Check the sources.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>vi /etc/chrony.conf<\/code><\/pre>\n<p>Add or replace the server/pool lines.<\/p>\n<pre><code>server classroom.example.com iburst<\/code><\/pre>\n<p>Uses classroom as the time source; <code>iburst<\/code> speeds up the initial sync.<\/p>\n<pre><code>systemctl enable --now chronyd<\/code><\/pre>\n<p>Starts it now and at every boot.<\/p>\n<pre><code>chronyc sources -v<\/code><\/pre>\n<p><code>^*<\/code> marks the selected source.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>chronyc tracking<\/code> shows a reference and a small offset.<\/li>\n<li><code>timedatectl<\/code> reports that the clock is synchronized.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Leaving a pool line pointing at an unreachable server.<\/li>\n<li>Forgetting <code>enable<\/code>, so it does not survive reboot.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>chronyc sources<\/code> lists configured sources; <code>^*<\/code> is the active one.<\/li>\n<\/ul><\/div>", "hints": ["`chronyc sources` lists configured sources; `^*` is the active one."], "checks": {"must": [["classroom\\.example\\.com", "use classroom.example.com"], ["iburst", "add iburst"], ["chronyd", "configure chronyd"], ["enable", "enable the service at boot"]], "bad": []}}, {"id": "Q8", "title": "Find and copy", "points": 10, "host": "servera", "prompt": "<p>Find every file on servera owned by user <code>lisa<\/code> and copy them into <code>/root/lisa-files<\/code>. Preserve timestamps and permissions where possible.<\/p>", "answer": "<pre><code>mkdir -p /root/lisa-files\nfind / -xdev -type f -user lisa -exec cp -a {} /root/lisa-files/ \\; 2&gt;/dev/null\nls -l /root/lisa-files<\/code><\/pre>\n<p><code>-xdev<\/code> avoids walking network/other filesystems. <code>cp -a<\/code> preserves timestamps and permissions. Add <code>-exec cp --parents ...<\/code> if you want the directory structure preserved.<\/p>", "memorize": ["`find / -xdev -type f -user lisa -exec cp -a {} /root/lisa-files/ \\\\;`", "`mkdir -p /root/lisa-files`"], "understand": ["`-exec ... \\\\;` runs once per file; `+` batches arguments.", "`{}` is the current path; the escaped `;` ends the command.", "`-xdev` stays on one filesystem.", "`-user` matches the owner; `-name` matches the filename.", "`cp -a` preserves timestamps and permissions."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p><code>find<\/code> can select by owner and act on each result. <code>-exec ... \\;<\/code> runs the command once per file; <code>cp -a<\/code> preserves timestamps and permissions.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>find / -xdev -type f -user lisa -exec cp -a {} /root/lisa-files/ \\\\;<\/code><\/li><li><code>mkdir -p /root/lisa-files<\/code><\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li><code>-exec ... \\\\;<\/code> runs once per file; <code>+<\/code> batches arguments.<\/li><li><code>{}<\/code> is the current path; the escaped <code>;<\/code> ends the command.<\/li><li><code>-xdev<\/code> stays on one filesystem.<\/li><li><code>-user<\/code> matches the owner; <code>-name<\/code> matches the filename.<\/li><li><code>cp -a<\/code> preserves timestamps and permissions.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Create the destination.<\/li>\n<li>Find files owned by lisa.<\/li>\n<li>Copy each one.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>mkdir -p /root/lisa-files<\/code><\/pre>\n<p>Destination directory.<\/p>\n<pre><code>find / -xdev -type f -user lisa -exec cp -a {} /root/lisa-files/ \\;<\/code><\/pre>\n<p><code>-xdev<\/code> stays on the root filesystem; <code>-user lisa<\/code> filters; <code>-exec<\/code> copies. <code>{}<\/code> is the current file.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>ls -l /root/lisa-files<\/code> is non-empty.<\/li>\n<li><code>find /root/lisa-files -type f | wc -l<\/code> shows how many were copied.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Forgetting <code>\\;<\/code> (the shell eats an unescaped semicolon).<\/li>\n<li>Using <code>-name<\/code> instead of <code>-user<\/code>.<\/li>\n<li>Trying to copy directories without <code>-r<\/code>.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li>First run <code>find / -user lisa -type f<\/code> without <code>-exec<\/code> to see the matches.<\/li>\n<li><code>-exec cmd {} \\;<\/code> — the escaped semicolon terminates the command.<\/li>\n<\/ul><\/div>", "hints": ["First run `find / -user lisa -type f` without `-exec` to see the matches.", "`-exec cmd {} \\;` — the escaped semicolon terminates the command."], "checks": {"must": [["find", "use find"], ["-user\\s+lisa", "filter by owner lisa"], ["cp", "copy the files"], ["/root/lisa-files", "copy into /root/lisa-files"]], "bad": [["-name\\s+lisa", "`-name` matches filenames, not owners"]]}}, {"id": "Q9", "title": "Text filtering", "points": 10, "host": "servera", "prompt": "<p>Copy every line from <code>/etc/services<\/code> that contains the string <code>http<\/code> (case-insensitive) into <code>/root/http-services<\/code>, <strong>keeping the original order<\/strong>.<\/p>", "answer": "<pre><code>grep -i http /etc/services &gt; /root/http-services<\/code><\/pre>\n<p>Do <strong>not<\/strong> pipe through <code>sort<\/code> — the task requires the original order. Verify with <code>diff &lt;(grep -i http /etc/services) /root/http-services<\/code>.<\/p>", "memorize": ["`grep -i http /etc/services > /root/http-services`", "Compare: `diff <(grep -i http /etc/services) /root/http-services`."], "understand": ["grep preserves input order; `sort` changes it.", "`>` truncates the file; `>>` appends.", "`-i` means case-insensitive.", "`<(command)` is process substitution — compare without a temp file."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p><code>grep<\/code> preserves input order; <code>sort<\/code> does not. The task asks for the original order, so do not sort.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>grep -i http /etc/services &gt; /root/http-services<\/code><\/li><li>Compare: <code>diff &lt;(grep -i http /etc/services) /root/http-services<\/code>.<\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li>grep preserves input order; <code>sort<\/code> changes it.<\/li><li><code>&gt;<\/code> truncates the file; <code>&gt;&gt;<\/code> appends.<\/li><li><code>-i<\/code> means case-insensitive.<\/li><li><code>&lt;(command)<\/code> is process substitution — compare without a temp file.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Run grep with <code>-i<\/code>.<\/li>\n<li>Redirect the output to the file.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>grep -i http /etc/services &gt; /root/http-services<\/code><\/pre>\n<p>Case-insensitive match; <code>&gt;<\/code> writes the lines in the same order they appear.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>wc -l /root/http-services<\/code>.<\/li>\n<li><code>diff &lt;(grep -i http /etc/services) /root/http-services<\/code> prints nothing.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Piping through <code>sort<\/code>, which changes the order.<\/li>\n<li>Using <code>&gt;&gt;<\/code> and duplicating lines on a second run.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>-i<\/code> is case-insensitive.<\/li>\n<li>Use <code>diff<\/code> with process substitution to compare.<\/li>\n<\/ul><\/div>", "hints": ["`-i` is case-insensitive.", "Use `diff` with process substitution to compare."], "checks": {"must": [["grep", "use grep"], ["-i|\\[Hh\\]ttp", "match case-insensitively"], ["/root/http-services", "write to /root/http-services"], [">", "redirect into the file"]], "bad": [["sort", "sort changes the original order"]]}}, {"id": "Q10", "title": "Archives", "points": 10, "host": "servera", "prompt": "<p>Create three compressed archives of <code>/etc<\/code> in <code>/root<\/code>:<\/p>\n<ol>\n<li><code>/root/etc.tar.gz<\/code> using gzip<\/li>\n<li><code>/root/etc.tar.bz2<\/code> using bzip2<\/li>\n<li><code>/root/etc.tar.xz<\/code> using xz<\/li>\n<\/ol>", "answer": "<pre><code>tar czf /root/etc.tar.gz  /etc\ntar cjf /root/etc.tar.bz2 /etc\ntar cJf /root/etc.tar.xz  /etc<\/code><\/pre>\n<p>Verify each with <code>tar tf &lt;file&gt; | head<\/code>. Warnings about sockets or files changing while reading are harmless; a nonzero exit due to &quot;file changed as we read it&quot; can be avoided with <code>--ignore-failed-read<\/code>.<\/p>", "memorize": ["`tar czf /root/etc.tar.gz /etc` — gzip.", "`tar cjf /root/etc.tar.bz2 /etc` — bzip2.", "`tar cJf /root/etc.tar.xz /etc` — xz (capital J).", "List with `tar tf`."], "understand": ["`c` create, `t` list, `x` extract.", "`z` gzip, `j` bzip2, `J` xz.", "The extension is a convention, not enforcement; match the compressor.", "`tar tf` tests an archive without extracting it."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>tar bundles files; the flag letter chooses the compressor: <code>z<\/code>=gzip, <code>j<\/code>=bzip2, <code>J<\/code>=xz. The archive name and the compressor must match.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>tar czf /root/etc.tar.gz /etc<\/code> — gzip.<\/li><li><code>tar cjf /root/etc.tar.bz2 /etc<\/code> — bzip2.<\/li><li><code>tar cJf /root/etc.tar.xz /etc<\/code> — xz (capital J).<\/li><li>List with <code>tar tf<\/code>.<\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li><code>c<\/code> create, <code>t<\/code> list, <code>x<\/code> extract.<\/li><li><code>z<\/code> gzip, <code>j<\/code> bzip2, <code>J<\/code> xz.<\/li><li>The extension is a convention, not enforcement; match the compressor.<\/li><li><code>tar tf<\/code> tests an archive without extracting it.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Run tar three times with the right flags.<\/li>\n<li>List each archive.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>tar czf /root/etc.tar.gz /etc<\/code><\/pre>\n<p><code>c<\/code> create, <code>z<\/code> gzip, <code>f<\/code> file.<\/p>\n<pre><code>tar cjf /root/etc.tar.bz2 /etc<\/code><\/pre>\n<p><code>j<\/code> bzip2.<\/p>\n<pre><code>tar cJf /root/etc.tar.xz /etc<\/code><\/pre>\n<p><code>J<\/code> xz (capital J).<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>tar tf /root/etc.tar.gz | head<\/code> lists contents without extracting.<\/li>\n<li><code>file /root/etc.tar.gz<\/code> reports gzip.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Using <code>z<\/code> for bzip2 or xz.<\/li>\n<li>Lowercase <code>j<\/code> versus uppercase <code>J<\/code>.<\/li>\n<li>Putting the filename before the flags.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li>gzip to <code>z<\/code>, bzip2 to <code>j<\/code>, xz to <code>J<\/code>.<\/li>\n<li><code>tar tf<\/code> tests an archive safely.<\/li>\n<\/ul><\/div>", "hints": ["gzip to `z`, bzip2 to `j`, xz to `J`.", "`tar tf` tests an archive safely."], "checks": {"must": [["etc\\.tar\\.gz", "create etc.tar.gz"], ["etc\\.tar\\.bz2", "create etc.tar.bz2"], ["etc\\.tar\\.xz", "create etc.tar.xz"], ["tar", "use tar"]], "bad": []}}, {"id": "Q11", "title": "Automount", "points": 15, "host": "servera", "prompt": "<p>Configure autofs so that the home directory of the NFS user <code>remoteuser2<\/code> is mounted on demand.<\/p>\n<ul>\n<li>Export server: <code>classroom.example.com<\/code><\/li>\n<li>Export path: <code>/home/guests<\/code><\/li>\n<li>Local mount point: <code>/home/guests/remoteuser2<\/code><\/li>\n<li>The mount must be writable by the user<\/li>\n<li>autofs must start at boot<\/li>\n<\/ul>", "answer": "<pre><code>dnf install -y autofs<\/code><\/pre>\n<p>Create <code>/etc/auto.master.d/guests.autofs<\/code>:<\/p>\n<pre><code>/home/guests  /etc/auto.guests<\/code><\/pre>\n<p>Create <code>/etc/auto.guests<\/code>:<\/p>\n<pre><code>remoteuser2  -rw,sync  classroom.example.com:/home/guests/remoteuser2<\/code><\/pre>\n<pre><code>systemctl enable --now autofs\nsu - remoteuser2          # triggers the mount\ndf -h /home/guests/remoteuser2<\/code><\/pre>\n<p><code>-rw<\/code> makes it writable. Do not create <code>/home/guests/remoteuser2<\/code> by hand — autofs must create the mount point. On RHEL 9 the drop-in directory <code>/etc/auto.master.d/<\/code> is preferred over editing <code>auto.master<\/code> directly.<\/p>", "memorize": ["`/etc/auto.master.d/<name>.autofs`: `/home/guests /etc/auto.guests`.", "`/etc/auto.guests`: `remoteuser2 -rw,sync classroom.example.com:/home/guests/remoteuser2`.", "`systemctl enable --now autofs`.", "Verify: `findmnt /home/guests/remoteuser2`."], "understand": ["autofs mounts on access and unmounts when idle.", "The master file maps a mount point to a map file; the map maps a key to a source.", "Do not create the mount point by hand; autofs does.", "`-rw` is an NFS mount option.", "The first access to the path triggers the mount."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>autofs mounts on demand and unmounts when idle. The master file maps a mount point to a map file; the map file maps a key to an NFS source.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>/etc/auto.master.d/&lt;name&gt;.autofs<\/code>: <code>/home/guests /etc/auto.guests<\/code>.<\/li><li><code>/etc/auto.guests<\/code>: <code>remoteuser2 -rw,sync classroom.example.com:/home/guests/remoteuser2<\/code>.<\/li><li><code>systemctl enable --now autofs<\/code>.<\/li><li>Verify: <code>findmnt /home/guests/remoteuser2<\/code>.<\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li>autofs mounts on access and unmounts when idle.<\/li><li>The master file maps a mount point to a map file; the map maps a key to a source.<\/li><li>Do not create the mount point by hand; autofs does.<\/li><li><code>-rw<\/code> is an NFS mount option.<\/li><li>The first access to the path triggers the mount.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Install autofs.<\/li>\n<li>Add a master entry.<\/li>\n<li>Create the map entry.<\/li>\n<li>Enable autofs.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>dnf install -y autofs<\/code><\/pre>\n<p>Installs the daemon and the systemd unit.<\/p>\n<pre><code>/home/guests /etc/auto.guests<\/code><\/pre>\n<p>In <code>/etc/auto.master.d/guests.autofs<\/code>: mount everything under <code>/home/guests<\/code> using that map.<\/p>\n<pre><code>remoteuser2 -rw,sync classroom.example.com:/home/guests/remoteuser2<\/code><\/pre>\n<p>The map: key <code>remoteuser2<\/code>, options, then the NFS export.<\/p>\n<pre><code>systemctl enable --now autofs<\/code><\/pre>\n<p>Starts it and keeps it across reboot.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>ls /home/guests/remoteuser2<\/code> triggers the mount.<\/li>\n<li><code>findmnt /home/guests/remoteuser2<\/code> shows the NFS source.<\/li>\n<li><code>systemctl status autofs<\/code> is active.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Creating the mount point by hand; autofs wants to create it.<\/li>\n<li>Wrong master syntax: mount point and map file on one line.<\/li>\n<li>Forgetting <code>-rw<\/code> when the task says writable.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>/etc/auto.master.d/*.autofs<\/code> is included by <code>auto.master<\/code>.<\/li>\n<li>The map key is the directory name under the mount point.<\/li>\n<\/ul><\/div>", "hints": ["`/etc/auto.master.d/*.autofs` is included by `auto.master`.", "The map key is the directory name under the mount point."], "checks": {"must": [["autofs", "install/configure autofs"], ["/home/guests", "use /home/guests as the mount point"], ["remoteuser2", "map remoteuser2"], ["classroom\\.example\\.com", "use the classroom NFS server"], ["auto\\.master|auto\\.master\\.d", "add the master entry"], ["-rw", "make the mount writable"]], "bad": [["mkdir[^\\n]*/home/guests/remoteuser2", "do not create the mount point by hand"]]}}, {"id": "Q12", "title": "Password aging", "points": 5, "host": "servera", "prompt": "<p>Configure the system so that <strong>newly created users<\/strong> have their password expire after <strong>30 days<\/strong>.<\/p>", "answer": "<p>Edit <code>/etc/login.defs<\/code>:<\/p>\n<pre><code>PASS_MAX_DAYS   30<\/code><\/pre>\n<p>Verify by creating a throwaway user:<\/p>\n<pre><code>useradd agetest\nchage -l agetest | grep &quot;Maximum number of days&quot;\nuserdel -r agetest<\/code><\/pre>", "memorize": ["`/etc/login.defs`: `PASS_MAX_DAYS 30`.", "Verify with `chage -l <user>`."], "understand": ["`login.defs` sets defaults for new users only.", "`chage` changes aging for one existing user.", "`/etc/shadow` stores the hash and aging fields.", "Prove it by creating a test user and checking `chage -l`."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p><code>/etc/login.defs<\/code> supplies defaults for new accounts. Changing <code>PASS_MAX_DAYS<\/code> affects users created afterwards, not existing ones.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>/etc/login.defs<\/code>: <code>PASS_MAX_DAYS 30<\/code>.<\/li><li>Verify with <code>chage -l &lt;user&gt;<\/code>.<\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li><code>login.defs<\/code> sets defaults for new users only.<\/li><li><code>chage<\/code> changes aging for one existing user.<\/li><li><code>/etc/shadow<\/code> stores the hash and aging fields.<\/li><li>Prove it by creating a test user and checking <code>chage -l<\/code>.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Edit the value.<\/li>\n<li>Create a test user.<\/li>\n<li>Check the effective values with <code>chage<\/code>.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>vi /etc/login.defs<\/code><\/pre>\n<p>Find <code>PASS_MAX_DAYS<\/code>.<\/p>\n<pre><code>PASS_MAX_DAYS 30<\/code><\/pre>\n<p>New passwords expire after 30 days.<\/p>\n<pre><code>useradd agetest &amp;&amp; chage -l agetest | grep Maximum<\/code><\/pre>\n<p>Verifies the default; then <code>userdel -r agetest<\/code>.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>grep PASS_MAX_DAYS /etc/login.defs<\/code> shows 30.<\/li>\n<li><code>chage -l agetest<\/code> shows <code>Maximum number of days : 30<\/code>.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Using <code>chage<\/code> on one user instead of the default.<\/li>\n<li>Editing <code>PASS_WARN_AGE<\/code> by mistake.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>grep PASS_MAX_DAYS /etc/login.defs<\/code>.<\/li>\n<li><code>chage -l &lt;user&gt;<\/code> shows the effective values.<\/li>\n<\/ul><\/div>", "hints": ["`grep PASS_MAX_DAYS /etc/login.defs`.", "`chage -l <user>` shows the effective values."], "checks": {"must": [["PASS_MAX_DAYS", "set PASS_MAX_DAYS"], ["30", "set it to 30"]], "bad": []}}, {"id": "Q13", "title": "Shell script", "points": 10, "host": "servera", "prompt": "<p>Write an executable script <code>/root/findbig.sh<\/code> that:<\/p>\n<ul>\n<li>Creates <code>/root/bigfiles<\/code> if it does not exist<\/li>\n<li>Finds all regular files larger than <strong>10 MB<\/strong> under <code>/var<\/code><\/li>\n<li>Copies them into <code>/root/bigfiles<\/code><\/li>\n<\/ul>\n<p>Run the script once so the copies exist.<\/p>", "answer": "<p><code>/root/findbig.sh<\/code>:<\/p>\n<pre><code>#!/bin/bash\nmkdir -p /root/bigfiles\nfind /var -type f -size +10M -exec cp -a {} /root/bigfiles/ \\;<\/code><\/pre>\n<pre><code>chmod +x /root/findbig.sh\n/root/findbig.sh<\/code><\/pre>\n<p><code>-size +10M<\/code> means strictly greater than 10 MB. <code>chmod +x<\/code> is a scored requirement.<\/p>", "memorize": ["`#!/bin/bash`", "`find /var -type f -size +10M -exec cp -a {} /root/bigfiles/ \\\\;`", "`chmod +x /root/findbig.sh`"], "understand": ["`+10M` means larger than 10 MB; `10M` means exactly 10 MB.", "The executable bit is required to run the script directly.", "`bash -n` checks syntax without running.", "Quote paths in loops; spaces break unquoted variables."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>A script turns a repeated task into one command. <code>find -size +10M<\/code> selects files larger than 10 MB; <code>cp -a<\/code> preserves them.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>#!/bin/bash<\/code><\/li><li><code>find /var -type f -size +10M -exec cp -a {} /root/bigfiles/ \\\\;<\/code><\/li><li><code>chmod +x /root/findbig.sh<\/code><\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li><code>+10M<\/code> means larger than 10 MB; <code>10M<\/code> means exactly 10 MB.<\/li><li>The executable bit is required to run the script directly.<\/li><li><code>bash -n<\/code> checks syntax without running.<\/li><li>Quote paths in loops; spaces break unquoted variables.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Write the script.<\/li>\n<li>Make it executable.<\/li>\n<li>Run it.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>vi /root/findbig.sh<\/code><\/pre>\n<p>Create the file.<\/p>\n<pre><code>#!/bin/bash\nmkdir -p /root/bigfiles\nfind /var -type f -size +10M -exec cp -a {} /root/bigfiles/ \\;<\/code><\/pre>\n<p>The shebang picks bash; the rest creates the target and copies matches.<\/p>\n<pre><code>chmod +x /root/findbig.sh &amp;&amp; /root/findbig.sh<\/code><\/pre>\n<p>The executable bit is part of the task.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>ls -l /root/findbig.sh<\/code> shows <code>x<\/code>.<\/li>\n<li><code>ls /root/bigfiles<\/code> is non-empty.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Forgetting <code>chmod +x<\/code>.<\/li>\n<li><code>-size 10M<\/code> means exactly 10 MB; <code>+10M<\/code> means larger.<\/li>\n<li>No shebang.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>-size +10M<\/code> is strictly greater than 10 MB.<\/li>\n<li><code>bash -n script.sh<\/code> checks syntax without running it.<\/li>\n<\/ul><\/div>", "hints": ["`-size +10M` is strictly greater than 10 MB.", "`bash -n script.sh` checks syntax without running it."], "checks": {"must": [["find", "use find"], ["-size\\s+\\+10M", "match files larger than 10M"], ["cp", "copy the files"], ["/root/bigfiles", "copy into /root/bigfiles"], ["chmod\\s+\\+x|chmod\\s+7", "make the script executable"]], "bad": [["-size\\s+10M", "`-size 10M` means exactly 10 MB; use +10M"]]}}, {"id": "Q14", "title": "sudo", "points": 10, "host": "servera", "prompt": "<p>Give members of the group <code>ops<\/code> full sudo privileges <strong>without<\/strong> being prompted for a password. Use a drop-in file, not a direct edit of <code>/etc/sudoers<\/code>.<\/p>", "answer": "<pre><code>echo &#x27;%ops ALL=(ALL) NOPASSWD: ALL&#x27; &gt; /etc/sudoers.d/ops\nchmod 440 /etc/sudoers.d/ops\nvisudo -cf /etc/sudoers.d/ops<\/code><\/pre>\n<p>The <code>%<\/code> prefix means &quot;group&quot;. A file in <code>/etc/sudoers.d<\/code> must not contain a dot in its name and must be mode 0440 (sudo silently ignores otherwise).<\/p>", "memorize": ["`/etc/sudoers.d/<name>` — no dot in the filename.", "`%ops ALL=(ALL) NOPASSWD: ALL`", "`chmod 440 /etc/sudoers.d/<name>`", "`visudo -cf /etc/sudoers.d/<name>`"], "understand": ["`%` means group; no `%` means user.", "`NOPASSWD` skips the password prompt.", "sudo ignores drop-ins with a dot in the name or bad mode.", "A syntax error in sudoers can lock you out; always validate."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>sudoers rules grant privilege per group. A drop-in file keeps the main file clean and is the supported way to add local rules.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>/etc/sudoers.d/&lt;name&gt;<\/code> — no dot in the filename.<\/li><li><code>%ops ALL=(ALL) NOPASSWD: ALL<\/code><\/li><li><code>chmod 440 /etc/sudoers.d/&lt;name&gt;<\/code><\/li><li><code>visudo -cf /etc/sudoers.d/&lt;name&gt;<\/code><\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li><code>%<\/code> means group; no <code>%<\/code> means user.<\/li><li><code>NOPASSWD<\/code> skips the password prompt.<\/li><li>sudo ignores drop-ins with a dot in the name or bad mode.<\/li><li>A syntax error in sudoers can lock you out; always validate.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Create <code>/etc/sudoers.d/ops<\/code>.<\/li>\n<li>Add the rule.<\/li>\n<li>Validate the syntax.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>echo &#x27;%ops ALL=(ALL) NOPASSWD: ALL&#x27; &gt; /etc/sudoers.d/ops<\/code><\/pre>\n<p><code>%<\/code> means group; <code>NOPASSWD<\/code> skips the password prompt.<\/p>\n<pre><code>chmod 440 /etc/sudoers.d/ops<\/code><\/pre>\n<p>sudo ignores files that are writable by group or others.<\/p>\n<pre><code>visudo -cf /etc/sudoers.d/ops<\/code><\/pre>\n<p>Checks the syntax without editing.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>sudo -l -U &lt;user-in-ops&gt;<\/code> shows the rule.<\/li>\n<li><code>visudo -c<\/code> reports no errors.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Editing <code>/etc/sudoers<\/code> directly and breaking sudo.<\/li>\n<li>File mode not 440.<\/li>\n<li>Using a filename with a dot; sudo ignores those.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li>Drop-ins live in <code>/etc/sudoers.d/<\/code>.<\/li>\n<li><code>visudo -cf<\/code> validates a file.<\/li>\n<\/ul><\/div>", "hints": ["Drop-ins live in `/etc/sudoers.d/`.", "`visudo -cf` validates a file."], "checks": {"must": [["%ops", "grant the ops group"], ["NOPASSWD", "allow passwordless sudo"], ["ALL", "grant full commands"], ["sudoers\\.d", "use a drop-in file"]], "bad": []}}, {"id": "Q15", "title": "Rootless container image", "points": 15, "host": "servera", "prompt": "<p>As user <code>devuser<\/code>:<\/p>\n<ul>\n<li>Enable lingering so user services can run without an active login<\/li>\n<li>Download <code>http://content.example.com/Containerfile<\/code> into a directory<\/li>\n<li>Build an image named <code>webapp<\/code> from it <strong>without modifying the file<\/strong><\/li>\n<\/ul>", "answer": "<pre><code>loginctl enable-linger devuser\n\nsu - devuser\nmkdir -p ~/build &amp;&amp; cd ~/build\nwget http://content.example.com/Containerfile\npodman build -t webapp .\npodman images<\/code><\/pre>\n<p><code>enable-linger<\/code> is what allows user services to run at boot without a login. Build from the directory containing the <code>Containerfile<\/code> (the trailing <code>.<\/code>).<\/p>", "memorize": ["`loginctl enable-linger devuser`", "`podman build -t webapp .`", "`podman images`"], "understand": ["Rootless podman stores images per user.", "Linger starts the user's systemd session at boot.", "The build context is the directory containing the Containerfile (`.`).", "Build as the user who will run the service."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>Rootless podman stores images per user. <code>loginctl enable-linger<\/code> starts the user&#x27;s systemd session at boot so containers can run without a login.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>loginctl enable-linger devuser<\/code><\/li><li><code>podman build -t webapp .<\/code><\/li><li><code>podman images<\/code><\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li>Rootless podman stores images per user.<\/li><li>Linger starts the user&#x27;s systemd session at boot.<\/li><li>The build context is the directory containing the Containerfile (<code>.<\/code>).<\/li><li>Build as the user who will run the service.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Confirm devuser exists.<\/li>\n<li>Enable linger as root.<\/li>\n<li>Switch to devuser, download and build.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>loginctl enable-linger devuser<\/code><\/pre>\n<p>Makes user services start at boot; required for Q16.<\/p>\n<pre><code>su - devuser<\/code><\/pre>\n<p>Switch to the user so the image lands in their storage.<\/p>\n<pre><code>wget http://content.example.com/Containerfile<\/code><\/pre>\n<p>Fetch the build recipe.<\/p>\n<pre><code>podman build -t webapp .<\/code><\/pre>\n<p>The <code>.<\/code> is the build context: the directory containing the Containerfile.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>podman images<\/code> shows <code>localhost/webapp<\/code>.<\/li>\n<li><code>loginctl show-user devuser -p Linger<\/code> prints <code>Linger=yes<\/code>.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Building as root; the image goes to root&#x27;s storage, not devuser&#x27;s.<\/li>\n<li>Forgetting linger.<\/li>\n<li>Running <code>podman build<\/code> from the wrong directory.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>loginctl show-user &lt;user&gt; -p Linger<\/code>.<\/li>\n<li><code>podman images<\/code> is per-user.<\/li>\n<\/ul><\/div>", "hints": ["`loginctl show-user <user> -p Linger`.", "`podman images` is per-user."], "checks": {"must": [["enable-linger", "enable lingering for devuser"], ["podman\\s+build", "build with podman"], ["webapp", "name the image webapp"], ["Containerfile", "use the provided Containerfile"]], "bad": []}}, {"id": "Q16", "title": "Rootless container as a service", "points": 25, "host": "servera", "prompt": "<p>Still as <code>devuser<\/code>, create a systemd <strong>user<\/strong> service named <code>container-webapp<\/code> that:<\/p>\n<ul>\n<li>Runs a container named <code>webapp<\/code> from the <code>webapp<\/code> image<\/li>\n<li>Starts automatically at boot (no manual login required)<\/li>\n<li>Mounts host <code>/opt/in<\/code> at container <code>/opt/incoming<\/code><\/li>\n<li>Mounts host <code>/opt/out<\/code> at container <code>/opt/outgoing<\/code><\/li>\n<li>Survives a reboot<\/li>\n<\/ul>\n<p>Give <code>devuser<\/code> ownership of <code>/opt/in<\/code> and <code>/opt/out<\/code>.<\/p>", "answer": "<p>As <code>devuser<\/code>:<\/p>\n<pre><code>mkdir -p /opt/in /opt/out          # as root, then:\nchown devuser:devuser /opt/in /opt/out\n\nsu - devuser\npodman run -d --name webapp \\\n  -v /opt/in:/opt/incoming:Z \\\n  -v /opt/out:/opt/outgoing:Z \\\n  localhost/webapp\n\nmkdir -p ~/.config/systemd/user\ncd ~/.config/systemd/user\npodman generate systemd --name webapp --files --new\n\npodman stop webapp\npodman rm webapp\n\nsystemctl --user daemon-reload\nsystemctl --user enable --now container-webapp\nsystemctl --user status container-webapp\n\nloginctl enable-linger devuser      # if not already done in Q15<\/code><\/pre>\n<p>Reboot test:<\/p>\n<pre><code>reboot\n# after boot, as devuser:\nsystemctl --user status container-webapp<\/code><\/pre>\n<p>Notes:<\/p>\n<ul>\n<li><code>:Z<\/code> relabels the bind mount for SELinux. Without it the container may<\/li>\n<p>fail to write.<\/p>\n<li><code>--new<\/code> makes the unit create/remove the container itself, so you can<\/li>\n<p>delete the manually created one.<\/p>\n<li>On newer podman, <code>podman generate systemd<\/code> is deprecated in favour of<\/li>\n<p>Quadlet. Both are accepted on RHEL 9; if the generator is unavailable:<\/p>\n<\/ul>\n<pre><code>mkdir -p ~/.config/containers/systemd\ncat &gt; ~/.config/containers/systemd/container-webapp.container &lt;&lt;&#x27;EOF&#x27;\n[Container]\nImage=localhost/webapp\nContainerName=webapp\nVolume=/opt/in:/opt/incoming:Z\nVolume=/opt/out:/opt/outgoing:Z\n\n[Install]\nWantedBy=default.target\nEOF\nsystemctl --user daemon-reload\nsystemctl --user start container-webapp<\/code><\/pre>\n<ul>\n<li>Enabling linger is a <strong>root<\/strong> action; running a user service at boot<\/li>\n<p>without it fails.<\/p>\n<\/ul>", "memorize": ["`podman run -d --name webapp -v /opt/in:/opt/incoming:Z -v /opt/out:/opt/outgoing:Z localhost/webapp`", "`~/.config/systemd/user/`", "`podman generate systemd --name webapp --files --new`", "`systemctl --user daemon-reload`", "`systemctl --user enable --now container-webapp`"], "understand": ["User units run under the user's systemd instance, not PID 1.", "Linger is required for boot-time user services.", "`:Z` relabels the bind mount for SELinux.", "`--new` makes the unit create and remove the container.", "Remove the manual container to avoid a name conflict.", "Quadlet is the newer alternative to `podman generate systemd`."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>A user service ties a container to systemd, so it starts at boot and restarts on failure. Lingering is what makes boot-time start possible for a user service.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>podman run -d --name webapp -v /opt/in:/opt/incoming:Z -v /opt/out:/opt/outgoing:Z localhost/webapp<\/code><\/li><li><code>~/.config/systemd/user/<\/code><\/li><li><code>podman generate systemd --name webapp --files --new<\/code><\/li><li><code>systemctl --user daemon-reload<\/code><\/li><li><code>systemctl --user enable --now container-webapp<\/code><\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li>User units run under the user&#x27;s systemd instance, not PID 1.<\/li><li>Linger is required for boot-time user services.<\/li><li><code>:Z<\/code> relabels the bind mount for SELinux.<\/li><li><code>--new<\/code> makes the unit create and remove the container.<\/li><li>Remove the manual container to avoid a name conflict.<\/li><li>Quadlet is the newer alternative to <code>podman generate systemd<\/code>.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Create host directories and give them to devuser.<\/li>\n<li>Run the container with the two volumes.<\/li>\n<li>Generate a systemd unit.<\/li>\n<li>Remove the manual container.<\/li>\n<li>Enable the unit.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>podman run -d --name webapp -v /opt/in:/opt/incoming:Z -v /opt/out:/opt/outgoing:Z localhost/webapp<\/code><\/pre>\n<p><code>-d<\/code> detached; <code>:Z<\/code> relabels for SELinux.<\/p>\n<pre><code>mkdir -p ~/.config/systemd/user &amp;&amp; cd ~/.config/systemd/user<\/code><\/pre>\n<p>Where user units live.<\/p>\n<pre><code>podman generate systemd --name webapp --files --new<\/code><\/pre>\n<p>Writes <code>container-webapp.service<\/code>; <code>--new<\/code> makes the unit create and remove the container.<\/p>\n<pre><code>podman rm -f webapp<\/code><\/pre>\n<p>Remove the manual container so the unit owns it.<\/p>\n<pre><code>systemctl --user daemon-reload &amp;&amp; systemctl --user enable --now container-webapp<\/code><\/pre>\n<p>Loads and enables the unit.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>systemctl --user status container-webapp<\/code> is active.<\/li>\n<li>Reboot, then check the same command as devuser.<\/li>\n<li>Place a file in <code>/opt/in<\/code>; it appears processed in <code>/opt/out<\/code>.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>No linger, so the unit does not start at boot.<\/li>\n<li>Forgetting <code>:Z<\/code>, so SELinux blocks writes.<\/li>\n<li>Leaving the manual container running, causing a name conflict.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>podman generate systemd --new<\/code> is the classic path; Quadlet is the newer one.<\/li>\n<li><code>systemctl --user<\/code> talks to the user&#x27;s systemd instance.<\/li>\n<\/ul><\/div>", "hints": ["`podman generate systemd --new` is the classic path; Quadlet is the newer one.", "`systemctl --user` talks to the user's systemd instance."], "checks": {"must": [["container-webapp", "name the unit container-webapp"], ["systemctl\\s+--user", "use a systemd user unit"], ["enable", "enable it"], ["/opt/in:/opt/incoming", "mount /opt/in at /opt/incoming"], ["/opt/out:/opt/outgoing", "mount /opt/out at /opt/outgoing"], ["generate\\s+systemd|\\.container", "generate a unit or write a Quadlet"]], "bad": [["systemctl\\s+enable\\s+container-webapp", "use `systemctl --user` for a user unit"]]}}, {"id": "Q17", "title": "Tuned", "points": 5, "host": "servera", "prompt": "<p>Install and enable <code>tuned<\/code>, then set the profile that <code>tuned<\/code> recommends for this system.<\/p>", "answer": "<pre><code>dnf install -y tuned\nsystemctl enable --now tuned\ntuned-adm recommend\ntuned-adm profile &lt;recommended-profile&gt;\ntuned-adm active<\/code><\/pre>\n<p>On a VM the recommendation is usually <code>virtual-guest<\/code>. Any profile matching <code>tuned-adm recommend<\/code> output scores full marks.<\/p>", "memorize": ["`dnf install tuned`", "`systemctl enable --now tuned`", "`tuned-adm recommend`", "`tuned-adm profile <name>`", "`tuned-adm active`"], "understand": ["A tuned profile is a bundle of kernel and I/O settings.", "The recommendation depends on the platform (VM vs bare metal).", "There is no single best profile; use the recommendation."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>tuned applies a set of kernel and I/O settings for a workload. The recommended profile is the safe starting point.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>dnf install tuned<\/code><\/li><li><code>systemctl enable --now tuned<\/code><\/li><li><code>tuned-adm recommend<\/code><\/li><li><code>tuned-adm profile &lt;name&gt;<\/code><\/li><li><code>tuned-adm active<\/code><\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li>A tuned profile is a bundle of kernel and I/O settings.<\/li><li>The recommendation depends on the platform (VM vs bare metal).<\/li><li>There is no single best profile; use the recommendation.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Install tuned.<\/li>\n<li>Enable it.<\/li>\n<li>Ask for the recommendation and apply it.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>dnf install -y tuned<\/code><\/pre>\n<p>Installs the daemon.<\/p>\n<pre><code>systemctl enable --now tuned<\/code><\/pre>\n<p>Starts it now and at boot.<\/p>\n<pre><code>tuned-adm recommend<\/code><\/pre>\n<p>Prints the profile for this machine, often <code>virtual-guest<\/code>.<\/p>\n<pre><code>tuned-adm profile &lt;name&gt;<\/code><\/pre>\n<p>Applies the profile.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>tuned-adm active<\/code> shows the current profile.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Installing but not enabling.<\/li>\n<li>Typing a profile name that does not exist.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>tuned-adm list<\/code> shows every available profile.<\/li>\n<\/ul><\/div>", "hints": ["`tuned-adm list` shows every available profile."], "checks": {"must": [["tuned", "install tuned"], ["tuned-adm\\s+profile", "apply a profile"], ["recommend|virtual-guest|throughput|balanced", "use the recommended profile"], ["enable", "enable at boot"]], "bad": []}}, {"id": "Q18", "title": "Web server on a non-standard port", "points": 15, "host": "servera", "prompt": "<p>Install and configure <code>httpd<\/code> so that:<\/p>\n<ul>\n<li>It serves the existing content in <code>/var/www/html<\/code> — <strong>do not modify those files<\/strong><\/li>\n<li>It listens on TCP port <strong>8080<\/strong><\/li>\n<li>SELinux allows httpd to bind that port<\/li>\n<li>The firewall allows the port permanently<\/li>\n<li>The service starts automatically at boot<\/li>\n<\/ul>\n<p>Verify with <code>curl http://localhost:8080/<\/code>.<\/p>", "answer": "<pre><code>dnf install -y httpd\n\n# Listen 8080\nsed -i &#x27;s/^Listen 80$/Listen 8080/&#x27; /etc/httpd/conf/httpd.conf\ngrep &#x27;^Listen&#x27; /etc/httpd/conf/httpd.conf\n\n# SELinux (semanage comes from policycoreutils-python-utils)\ndnf install -y policycoreutils-python-utils   # only if semanage is missing\nsemanage port -a -t http_port_t -p tcp 8080\n# if it already exists: semanage port -m -t http_port_t -p tcp 8080\nsemanage port -l | grep http_port_t\n\n# Firewall\nfirewall-cmd --permanent --add-port=8080/tcp\nfirewall-cmd --reload\n\n# Service\nsystemctl enable --now httpd\nsystemctl status httpd\n\n# Verify\ncurl http://localhost:8080/\nss -ltnp | grep 8080<\/code><\/pre>\n<p>Do <strong>not<\/strong> <code>chcon<\/code>/<code>restorecon<\/code> <code>/var/www/html<\/code> — it is already labelled <code>httpd_sys_content_t<\/code>. The two things that break a non-standard port are SELinux port labelling and the firewall.<\/p>", "memorize": ["`/etc/httpd/conf/httpd.conf`: `Listen 8080`.", "`semanage port -a -t http_port_t -p tcp 8080`", "`firewall-cmd --permanent --add-port=8080/tcp`", "`firewall-cmd --reload`", "`systemctl enable --now httpd`"], "understand": ["SELinux port labels control which ports a service may bind.", "File contexts (`httpd_sys_content_t`) are separate from port labels.", "`--permanent` needs `--reload` to take effect.", "Open both SELinux and the firewall; missing one blocks access.", "`/var/www/html` is already labeled; do not change it."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>A non-standard port needs three things: the daemon config, an SELinux port label, and a firewall rule. Miss one and the service is unreachable.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>/etc/httpd/conf/httpd.conf<\/code>: <code>Listen 8080<\/code>.<\/li><li><code>semanage port -a -t http_port_t -p tcp 8080<\/code><\/li><li><code>firewall-cmd --permanent --add-port=8080/tcp<\/code><\/li><li><code>firewall-cmd --reload<\/code><\/li><li><code>systemctl enable --now httpd<\/code><\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li>SELinux port labels control which ports a service may bind.<\/li><li>File contexts (<code>httpd_sys_content_t<\/code>) are separate from port labels.<\/li><li><code>--permanent<\/code> needs <code>--reload<\/code> to take effect.<\/li><li>Open both SELinux and the firewall; missing one blocks access.<\/li><li><code>/var/www/html<\/code> is already labeled; do not change it.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Install httpd.<\/li>\n<li>Change <code>Listen<\/code> to 8080.<\/li>\n<li>Allow the port in SELinux.<\/li>\n<li>Open the firewall permanently.<\/li>\n<li>Enable and start the service.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>dnf install -y httpd<\/code><\/pre>\n<p>Installs Apache.<\/p>\n<pre><code>sed -i &#x27;s/^Listen 80$/Listen 8080/&#x27; /etc/httpd/conf/httpd.conf<\/code><\/pre>\n<p>Changes the listening port.<\/p>\n<pre><code>semanage port -a -t http_port_t -p tcp 8080<\/code><\/pre>\n<p>Labels 8080 as an HTTP port. Use <code>-m<\/code> if it already exists. Needs <code>policycoreutils-python-utils<\/code>.<\/p>\n<pre><code>firewall-cmd --permanent --add-port=8080/tcp &amp;&amp; firewall-cmd --reload<\/code><\/pre>\n<p>Opens the port persistently.<\/p>\n<pre><code>systemctl enable --now httpd<\/code><\/pre>\n<p>Starts it and keeps it across reboot.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>curl http://localhost:8080/<\/code> returns the page.<\/li>\n<li><code>ss -ltnp | grep 8080<\/code> shows httpd listening.<\/li>\n<li><code>semanage port -l | grep http_port_t<\/code> includes 8080.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Opening the firewall but not SELinux, or the reverse.<\/li>\n<li>Using <code>--permanent<\/code> without <code>--reload<\/code>.<\/li>\n<li>Editing <code>/var/www/html<\/code>; not needed and forbidden.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>semanage port -l | grep 8080<\/code> shows the label.<\/li>\n<li><code>firewall-cmd --list-ports<\/code> shows the open ports.<\/li>\n<\/ul><\/div>", "hints": ["`semanage port -l | grep 8080` shows the label.", "`firewall-cmd --list-ports` shows the open ports."], "checks": {"must": [["httpd", "install/configure httpd"], ["8080", "use port 8080"], ["semanage", "label the port in SELinux"], ["firewall-cmd", "open the firewall"], ["--permanent", "make the firewall rule permanent"], ["enable", "enable httpd at boot"]], "bad": [["setenforce\\s+0", "do not disable SELinux"], ["systemctl\\s+disable\\s+firewalld", "do not disable the firewall"]]}}, {"id": "Q19", "title": "Root password recovery", "points": 20, "host": "serverb", "prompt": "<p>The root password on serverb is unknown. Reset it to <code>newrootpw<\/code>. SELinux must still be enforcing and the system must boot normally afterward.<\/p>", "answer": "<ol>\n<li>Reboot and interrupt GRUB (press any key during the countdown).<\/li>\n<li>Edit the default entry with <code>e<\/code>.<\/li>\n<li>On the <code>linux<\/code> line append <code>rd.break<\/code>.<\/li>\n<li><code>Ctrl+x<\/code> to boot.<\/li>\n<li>At the switch-root prompt:<\/li>\n<\/ol>\n<pre><code>mount -o remount,rw /sysroot\nchroot /sysroot\necho newrootpw | passwd --stdin root\ntouch /.autorelabel\nexit\nexit<\/code><\/pre>\n<p>The system reboots and relabels SELinux contexts (this takes a while — do not interrupt it). Forgetting <code>touch /.autorelabel<\/code> leaves root unable to log in with SELinux enforcing.<\/p>", "memorize": ["`rd.break`", "`mount -o remount,rw /sysroot`", "`chroot /sysroot`", "`passwd root`", "`touch /.autorelabel`"], "understand": ["`rd.break` stops in the initramfs before switch-root.", "`/sysroot` is the real root, mounted read-only at that point.", "`chroot` changes the root; `passwd` edits the real shadow file.", "`/.autorelabel` makes SELinux relabel on boot; without it login can be denied.", "The relabel reboot takes time; do not interrupt it."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>The root password lives in <code>/etc/shadow<\/code>, but you cannot edit it without booting. <code>rd.break<\/code> stops before the real root is mounted, so you can remount it read-write and change the hash.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>rd.break<\/code><\/li><li><code>mount -o remount,rw /sysroot<\/code><\/li><li><code>chroot /sysroot<\/code><\/li><li><code>passwd root<\/code><\/li><li><code>touch /.autorelabel<\/code><\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li><code>rd.break<\/code> stops in the initramfs before switch-root.<\/li><li><code>/sysroot<\/code> is the real root, mounted read-only at that point.<\/li><li><code>chroot<\/code> changes the root; <code>passwd<\/code> edits the real shadow file.<\/li><li><code>/.autorelabel<\/code> makes SELinux relabel on boot; without it login can be denied.<\/li><li>The relabel reboot takes time; do not interrupt it.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Boot, interrupt GRUB, edit the kernel line, append <code>rd.break<\/code>.<\/li>\n<li>Remount <code>/sysroot<\/code> read-write.<\/li>\n<li>chroot in and set the password.<\/li>\n<li>Touch <code>/.autorelabel<\/code>.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>rd.break<\/code><\/pre>\n<p>Kernel argument: break in the initramfs before switch-root.<\/p>\n<pre><code>mount -o remount,rw /sysroot<\/code><\/pre>\n<p>The real root is read-only at this point.<\/p>\n<pre><code>chroot /sysroot<\/code><\/pre>\n<p>Enter the real system.<\/p>\n<pre><code>echo newrootpw | passwd --stdin root<\/code><\/pre>\n<p>Sets the new password.<\/p>\n<pre><code>touch /.autorelabel<\/code><\/pre>\n<p>SELinux relabels on the next boot; without it root may be denied.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li>SSH as root with the new password.<\/li>\n<li><code>getenforce<\/code> returns <code>Enforcing<\/code>.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Forgetting <code>/.autorelabel<\/code>.<\/li>\n<li>Editing <code>/etc/shadow<\/code> by hand and mistyping the hash.<\/li>\n<li>Not remounting read-write.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>rd.break<\/code> is the key kernel argument.<\/li>\n<li><code>/.autorelabel<\/code> is mandatory with SELinux.<\/li>\n<\/ul><\/div>", "hints": ["`rd.break` is the key kernel argument.", "`/.autorelabel` is mandatory with SELinux."], "checks": {"must": [["rd\\.break", "append rd.break"], ["remount,rw\\s+/sysroot|remount\\s+rw\\s+/sysroot", "remount /sysroot read-write"], ["chroot\\s+/sysroot", "chroot into /sysroot"], ["passwd", "set the root password"], ["\\.autorelabel", "touch /.autorelabel"]], "bad": [["setenforce\\s+0", "do not disable SELinux"]]}}, {"id": "Q20", "title": "LVM with custom extent size", "points": 30, "host": "serverb", "prompt": "<p>Using a partition on <code>/dev/vdb<\/code>:<\/p>\n<ul>\n<li>Create volume group <code>datavg<\/code> with <strong>8 MB<\/strong> extents<\/li>\n<li>Create logical volume <code>webvol<\/code> with <strong>40 extents<\/strong><\/li>\n<li>Format it with <strong>ext4<\/strong><\/li>\n<li>Mount it persistently at <code>/mnt/webvol<\/code><\/li>\n<\/ul>", "answer": "<pre><code>fdisk /dev/vdb\n# n -&gt; p -&gt; accept defaults or set size -&gt; t -&gt; 8e (Linux LVM) -&gt; w\npartprobe /dev/vdb\n\npvcreate /dev/vdb1\nvgcreate -s 8M datavg /dev/vdb1\nlvcreate -l 40 -n webvol datavg\n\nmkfs.ext4 /dev/datavg/webvol\nmkdir -p /mnt/webvol<\/code><\/pre>\n<p><code>/etc/fstab<\/code> (prefer UUID):<\/p>\n<pre><code>blkid /dev/datavg/webvol\necho &#x27;UUID=&lt;uuid&gt; /mnt/webvol ext4 defaults 0 0&#x27; &gt;&gt; /etc/fstab\nmount -a\ndf -h /mnt/webvol<\/code><\/pre>\n<p>Size check: 40 extents × 8 MB = <strong>320 MB<\/strong>. <code>lvs<\/code> should show ~320M.<\/p>\n<p>Gotcha: <code>vgcreate<\/code> without <code>-s 8M<\/code> uses the default 4 MB extents and the size will be wrong even though the LV has 40 extents.<\/p>", "memorize": ["`fdisk /dev/vdb`: `n`, `t`, `8e`, `w`.", "`pvcreate /dev/vdb1`", "`vgcreate -s 8M datavg /dev/vdb1`", "`lvcreate -l 40 -n webvol datavg`", "`mkfs.ext4 /dev/datavg/webvol`", "fstab: `UUID=... /mnt/webvol ext4 defaults 0 0`; `mount -a`."], "understand": ["LVM layers: PV → VG → LV.", "Extent size is fixed when you create the VG.", "`-l` counts extents; `-L` is a size.", "40 extents × 8 MB = 320 MB.", "Use UUIDs in fstab; device names can change.", "`mount -a` tests fstab without rebooting."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>LVM pools space and lets you resize. The extent size is fixed at <code>vgcreate<\/code> time; 40 extents times 8 MB is 320 MB.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>fdisk /dev/vdb<\/code>: <code>n<\/code>, <code>t<\/code>, <code>8e<\/code>, <code>w<\/code>.<\/li><li><code>pvcreate /dev/vdb1<\/code><\/li><li><code>vgcreate -s 8M datavg /dev/vdb1<\/code><\/li><li><code>lvcreate -l 40 -n webvol datavg<\/code><\/li><li><code>mkfs.ext4 /dev/datavg/webvol<\/code><\/li><li>fstab: <code>UUID=... /mnt/webvol ext4 defaults 0 0<\/code>; <code>mount -a<\/code>.<\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li>LVM layers: PV → VG → LV.<\/li><li>Extent size is fixed when you create the VG.<\/li><li><code>-l<\/code> counts extents; <code>-L<\/code> is a size.<\/li><li>40 extents × 8 MB = 320 MB.<\/li><li>Use UUIDs in fstab; device names can change.<\/li><li><code>mount -a<\/code> tests fstab without rebooting.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Partition <code>/dev/vdb<\/code> as Linux LVM.<\/li>\n<li>Create the PV, the VG with 8 MB extents, and the LV with 40 extents.<\/li>\n<li>Format ext4, add fstab, mount.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>fdisk /dev/vdb<\/code><\/pre>\n<p><code>n<\/code> new partition, <code>t<\/code> type <code>8e<\/code> (Linux LVM), <code>w<\/code> write.<\/p>\n<pre><code>pvcreate /dev/vdb1<\/code><\/pre>\n<p>Initializes the partition as an LVM physical volume.<\/p>\n<pre><code>vgcreate -s 8M datavg /dev/vdb1<\/code><\/pre>\n<p><code>-s<\/code> sets the extent size for the whole volume group.<\/p>\n<pre><code>lvcreate -l 40 -n webvol datavg<\/code><\/pre>\n<p><code>-l<\/code> counts extents; <code>-L<\/code> would be a size.<\/p>\n<pre><code>mkfs.ext4 /dev/datavg/webvol<\/code><\/pre>\n<p>Creates the filesystem.<\/p>\n<pre><code>echo &#x27;UUID=... /mnt/webvol ext4 defaults 0 0&#x27; &gt;&gt; /etc/fstab &amp;&amp; mount -a<\/code><\/pre>\n<p>Persistent mount; get the UUID with <code>blkid<\/code>.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>vgs<\/code> shows 8.00m extents.<\/li>\n<li><code>lvs<\/code> shows about 320M.<\/li>\n<li><code>findmnt /mnt/webvol<\/code> shows it mounted.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Forgetting <code>-s 8M<\/code>; the default 4 MB extents give the wrong size.<\/li>\n<li>Using <code>-L 40<\/code> (40 bytes) instead of <code>-l 40<\/code>.<\/li>\n<li>Wrong partition type.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>vgs -o vg_extent_size<\/code> shows the extent size directly.<\/li>\n<\/ul><\/div>", "hints": ["`vgs -o vg_extent_size` shows the extent size directly."], "checks": {"must": [["vgcreate[^\\n]*-s\\s+8M", "create the VG with 8M extents"], ["lvcreate[^\\n]*-l\\s+40", "create the LV with 40 extents"], ["mkfs\\.ext4", "format ext4"], ["/mnt/webvol", "mount at /mnt/webvol"], ["fstab", "add the persistent mount"], ["datavg", "use the VG datavg"], ["webvol", "use the LV webvol"]], "bad": [["lvcreate[^\\n]*-L\\s+40", "`-L 40` is 40 bytes; use `-l 40`"]]}}, {"id": "Q21", "title": "Extend a logical volume", "points": 10, "host": "serverb", "prompt": "<p>An existing logical volume <code>myvol<\/code> (volume group <code>vg<\/code>) is too small. Extend it to approximately <strong>200 MB<\/strong> and grow the filesystem in the same step. Sizes from 190 MB to 210 MB are accepted.<\/p>", "answer": "<pre><code>lvs\nlvextend -r -L 200M /dev/vg/myvol\ndf -h<\/code><\/pre>\n<p><code>-r<\/code> resizes the filesystem in the same command. If you omit it:<\/p>\n<ul>\n<li>ext4 → <code>resize2fs /dev/vg/myvol<\/code><\/li>\n<li>XFS → <code>xfs_growfs /mountpoint<\/code> (XFS can only grow while mounted)<\/li>\n<\/ul>\n<p>Check with <code>lvs<\/code> and <code>df -h<\/code>. The grader accepts 190–210 MB.<\/p>\n<p>Note: <code>-L 200M<\/code> sets the <strong>total<\/strong> size to 200 MB, it does not add 200 MB. If the task said &quot;add 200 MB&quot; you would use <code>-L +200M<\/code>.<\/p>", "memorize": ["`lvextend -r -L 200M /dev/vg/myvol`", "`lvs`, `df -h`.", "ext4: `resize2fs`; XFS: `xfs_growfs`."], "understand": ["`-L 200M` sets the total size; `+200M` adds to it.", "`-r` resizes the filesystem in the same step.", "XFS grows only while mounted; ext4 can grow unmounted.", "Grow the LV first, then the filesystem."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p><code>lvextend<\/code> grows the logical volume; the filesystem must grow too. <code>-r<\/code> does both in one step. <code>-L 200M<\/code> sets the total size, not the increment.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>lvextend -r -L 200M /dev/vg/myvol<\/code><\/li><li><code>lvs<\/code>, <code>df -h<\/code>.<\/li><li>ext4: <code>resize2fs<\/code>; XFS: <code>xfs_growfs<\/code>.<\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li><code>-L 200M<\/code> sets the total size; <code>+200M<\/code> adds to it.<\/li><li><code>-r<\/code> resizes the filesystem in the same step.<\/li><li>XFS grows only while mounted; ext4 can grow unmounted.<\/li><li>Grow the LV first, then the filesystem.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Check the current size.<\/li>\n<li>Extend and resize in one command.<\/li>\n<li>Verify the LV and the filesystem.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>lvs vg/myvol<\/code><\/pre>\n<p>Shows the current size and filesystem type.<\/p>\n<pre><code>lvextend -r -L 200M /dev/vg/myvol<\/code><\/pre>\n<p><code>-r<\/code> calls resize2fs or xfs_growfs automatically.<\/p>\n<pre><code>lvs vg/myvol<\/code><\/pre>\n<p>Shows the new size.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>df -h<\/code> if mounted, or <code>dumpe2fs -h /dev/vg/myvol | grep &#x27;Block count&#x27;<\/code>.<\/li>\n<li>The size is between 190 and 210 MB.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Forgetting the filesystem resize.<\/li>\n<li><code>-L +200M<\/code> adds 200 MB instead of setting 200 MB.<\/li>\n<li>XFS can only grow while mounted; <code>-r<\/code> handles it.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>lvextend -r<\/code> is the one-step answer.<\/li>\n<li><code>lvs --units m<\/code> makes the size readable.<\/li>\n<\/ul><\/div>", "hints": ["`lvextend -r` is the one-step answer.", "`lvs --units m` makes the size readable."], "checks": {"must": [["lvextend", "use lvextend"], ["200M", "set the size to 200M"], ["resize2fs|xfs_growfs|-r", "grow the filesystem"], ["myvol", "target myvol"]], "bad": [["\\+200M", "`+200M` adds 200M instead of setting 200M"]]}}, {"id": "Q22", "title": "Swap", "points": 10, "host": "serverb", "prompt": "<p>Add <strong>512 MB<\/strong> of swap space using a partition on <code>/dev/vdb<\/code>. It must be active now and enabled at boot.<\/p>", "answer": "<pre><code>fdisk /dev/vdb\n# n -&gt; p -&gt; size +512M -&gt; t -&gt; 82 (Linux swap) -&gt; w\npartprobe /dev/vdb\n\nmkswap /dev/vdb2\necho &#x27;UUID=&lt;uuid&gt; none swap defaults 0 0&#x27; &gt;&gt; /etc/fstab\nswapon -a\nswapon --show\nfree -h<\/code><\/pre>\n<p>Use the UUID from <code>blkid<\/code>, not the device name, for persistence. <code>swapon -a<\/code> reads fstab; <code>swapon -s<\/code> is the older equivalent.<\/p>", "memorize": ["`fdisk /dev/vdb`: `n`, `+512M`, `t`, `82`, `w`.", "`mkswap /dev/vdb2`", "`swapon -a`", "fstab: `UUID=... none swap defaults 0 0`.", "`swapon --show`, `free -h`."], "understand": ["Swap is disk used as slow RAM.", "The partition type and the `mkswap` signature both matter.", "fstab makes it persistent; `swapon -a` activates it.", "Prefer UUID over device names in fstab."], "lesson": "<div class=\"lesson\">\n<h3>Why this matters<\/h3><p>Swap is disk used as slow RAM. The partition type and <code>mkswap<\/code> matter; an fstab entry makes it survive reboot.<\/p>\n<div class=\"memund\">\n<div class=\"mem\"><h3>📌 Memorize<\/h3><ul><li><code>fdisk /dev/vdb<\/code>: <code>n<\/code>, <code>+512M<\/code>, <code>t<\/code>, <code>82<\/code>, <code>w<\/code>.<\/li><li><code>mkswap /dev/vdb2<\/code><\/li><li><code>swapon -a<\/code><\/li><li>fstab: <code>UUID=... none swap defaults 0 0<\/code>.<\/li><li><code>swapon --show<\/code>, <code>free -h<\/code>.<\/li><\/ul><\/div>\n<div class=\"und\"><h3>🧠 Understand<\/h3><ul><li>Swap is disk used as slow RAM.<\/li><li>The partition type and the <code>mkswap<\/code> signature both matter.<\/li><li>fstab makes it persistent; <code>swapon -a<\/code> activates it.<\/li><li>Prefer UUID over device names in fstab.<\/li><\/ul><\/div>\n<\/div>\n<h3>How to solve it<\/h3><ol>\n<li>Partition <code>/dev/vdb<\/code> as Linux swap.<\/li>\n<li>Write the swap signature.<\/li>\n<li>Add fstab and activate.<\/li>\n<\/ol><h3>Commands, explained<\/h3>\n<pre><code>fdisk /dev/vdb<\/code><\/pre>\n<p><code>n<\/code>, size <code>+512M<\/code>, <code>t<\/code> type <code>82<\/code> (Linux swap), <code>w<\/code>.<\/p>\n<pre><code>mkswap /dev/vdb2<\/code><\/pre>\n<p>Writes the swap signature.<\/p>\n<pre><code>echo &#x27;UUID=... none swap defaults 0 0&#x27; &gt;&gt; /etc/fstab<\/code><\/pre>\n<p>Persistent; use the UUID from <code>blkid<\/code>.<\/p>\n<pre><code>swapon -a<\/code><\/pre>\n<p>Activates everything listed in fstab.<\/p>\n<h3>Verify it worked<\/h3><ul>\n<li><code>swapon --show<\/code> lists the device.<\/li>\n<li><code>free -h<\/code> shows about 512 MB of swap.<\/li>\n<\/ul><h3>Common mistakes<\/h3><ul>\n<li>Forgetting <code>mkswap<\/code>.<\/li>\n<li>Wrong partition type.<\/li>\n<li>Using the device name in fstab instead of the UUID.<\/li>\n<\/ul><h3>Hints<\/h3><ul>\n<li><code>swapon --show<\/code> lists active swap.<\/li>\n<li><code>free -h<\/code> shows the total.<\/li>\n<\/ul><\/div>", "hints": ["`swapon --show` lists active swap.", "`free -h` shows the total."], "checks": {"must": [["mkswap", "write the swap signature"], ["swapon", "activate the swap"], ["512", "use 512M"], ["fstab", "add the persistent entry"], ["swap", "configure swap"]], "bad": []}}];
+const KEY = "ex200_sim_v3";
+const DURATION = 3 * 60 * 60;
+const PASS = 210;
+
+const $ = (id) => document.getElementById(id);
+const byId = (id) => TASKS.find((t) => t.id === id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let state = load();
+let tick = null;
+let saveTimer = null;
+let hintIdx = 0;
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.answers) return s;
+  } catch (e) {}
+  return { started:false, startedAt:null, answers:{}, flags:{}, current:null,
+           submitted:false, study:false, scores:{} };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function fmt(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+  const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${h}:${m}:${s}`;
+}
+function remaining() {
+  if (!state.startedAt) return DURATION;
+  return DURATION - Math.floor((Date.now() - state.startedAt) / 1000);
+}
+
+function show(screen) {
+  $("startScreen").hidden = screen !== "start";
+  $("questionScreen").hidden = screen !== "question";
+  $("resultsScreen").hidden = screen !== "results";
+}
+
+function renderSidebar() {
+  const list = $("qlist");
+  list.innerHTML = "";
+  const groups = { servera: [], serverb: [] };
+  TASKS.forEach((t) => (groups[t.host] || groups.servera).push(t));
+  for (const host of ["servera", "serverb"]) {
+    if (!groups[host] || !groups[host].length) continue;
+    const h = document.createElement("div");
+    h.className = "hostgroup";
+    h.textContent = host;
+    list.appendChild(h);
+    groups[host].forEach((t) => {
+      const b = document.createElement("button");
+      b.className = "qitem" + (state.current === t.id ? " active" : "");
+      const answered = (state.answers[t.id] || "").trim().length > 0;
+      b.innerHTML = `<span class="num">${t.id}</span>
+        <span class="ttl">${esc(t.title)}</span>
+        <span class="dot ${state.flags[t.id] ? "flagged" : answered ? "answered" : ""}"></span>`;
+      b.onclick = () => { if (state.started && !state.submitted) showQuestion(t.id); };
+      list.appendChild(b);
+    });
+  }
+  const done = TASKS.filter((t) => (state.answers[t.id] || "").trim().length > 0).length;
+  $("answeredCount").textContent = done;
+  $("progressBar").style.width = (done / TASKS.length * 100) + "%";
+}
+
+function renderQuestion(id) {
+  const t = byId(id);
+  if (!t) return;
+  state.current = id;
+  save();
+  $("crumb").textContent = `${t.host} · ${t.id}`;
+  $("points").textContent = `${t.points} pts`;
+  $("qtitle").textContent = t.title;
+  $("prompt").innerHTML = t.prompt;
+  $("termHost").textContent = `root@${t.host}`;
+  $("promptChar").textContent = `[root@${t.host} ~]#`;
+  const a = $("answer");
+  a.value = state.answers[id] || "";
+  $("flagBtn").classList.toggle("primary", !!state.flags[id]);
+  $("flagBtn").textContent = state.flags[id] ? "⚑ Flagged" : "⚑ Flag for review";
+  $("prevBtn").disabled = TASKS[0].id === id;
+  $("nextBtn").textContent = TASKS[TASKS.length - 1].id === id ? "Finish →" : "Save & next →";
+  hintIdx = 0;
+  $("hintBox").innerHTML = "";
+  $("checkResult").hidden = true;
+  $("checkResult").innerHTML = "";
+  $("learnPanel").hidden = true;
+  $("learnPanel").innerHTML = "";
+  $("hintBtn").disabled = false;
+  if (state.study) {
+    $("learnPanel").hidden = false;
+    $("learnPanel").innerHTML = t.lesson;
+  }
+  renderSidebar();
+  a.focus();
+}
+
+function showQuestion(id) {
+  show("question");
+  renderQuestion(id);
+  $("submitBtn").disabled = false;
+}
+
+function startExam() {
+  state.started = true;
+  state.startedAt = Date.now();
+  state.submitted = false;
+  state.current = TASKS[0].id;
+  state.study = $("studyMode").checked;
+  save();
+  showQuestion(state.current);
+  startTimer();
+}
+
+function startTimer() {
+  if (tick) clearInterval(tick);
+  updateTimer();
+  tick = setInterval(updateTimer, 1000);
+}
+function updateTimer() {
+  if (!state.started || state.submitted) return;
+  const r = remaining();
+  const el = $("timer");
+  el.textContent = fmt(r);
+  el.classList.toggle("low", r <= 600);
+  if (r <= 0) {
+    clearInterval(tick);
+    state.submitted = true;
+    save();
+    alert("Time is up. Your exam has been submitted.");
+    showResults();
+  }
+}
+
+function submitExam() {
+  if (state.submitted) return;
+  const unanswered = TASKS.filter((t) => !(state.answers[t.id] || "").trim()).length;
+  const msg = unanswered
+    ? `${unanswered} question(s) have no answer. Submit anyway?`
+    : "Submit the exam?";
+  if (!confirm(msg)) return;
+  state.submitted = true;
+  save();
+  if (tick) clearInterval(tick);
+  showResults();
+}
+
+function score() {
+  return TASKS.reduce((n, t) => n + (state.scores[t.id] ? t.points : 0), 0);
+}
+
+function showResults() {
+  show("results");
+  $("submitBtn").disabled = true;
+  const timer = $("timer");
+  timer.textContent = "submitted";
+  timer.classList.remove("low");
+  timer.classList.add("done");
+  const body = $("resultBody");
+  body.innerHTML = "";
+  TASKS.forEach((t) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="mono">${t.id}</td><td>${t.host}</td>
+      <td>${esc(t.title)}</td><td>${t.points}</td>
+      <td><input type="checkbox" data-id="${t.id}" ${state.scores[t.id] ? "checked" : ""}></td>`;
+    body.appendChild(tr);
+    const ar = document.createElement("tr");
+    ar.className = "ansrow";
+    ar.innerHTML = `<td colspan="5"><details><summary>Show answer</summary>${t.answer}</details></td>`;
+    body.appendChild(ar);
+  });
+  body.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+    cb.onchange = () => {
+      state.scores[cb.dataset.id] = cb.checked;
+      save();
+      paintScore();
+    };
+  });
+  paintScore();
+}
+
+function paintScore() {
+  const s = score();
+  $("scoreNum").textContent = s;
+  const b = $("passBadge");
+  if (s >= PASS) { b.className = "badge pass"; b.textContent = "PASS"; }
+  else { b.className = "badge fail"; b.textContent = "NOT YET"; }
+}
+
+function resetExam() {
+  if (!confirm("Reset the exam and delete all answers?")) return;
+  localStorage.removeItem(KEY);
+  location.reload();
+}
+
+function checkAnswer() {
+  const t = byId(state.current);
+  const text = $("answer").value;
+  const c = t.checks || { must: [], bad: [] };
+  const rows = [];
+  let ok = 0;
+  let anyBad = false;
+  c.must.forEach(([pat, label]) => {
+    let pass = false;
+    try { pass = new RegExp(pat, "im").test(text); } catch (e) {}
+    if (pass) ok++;
+    rows.push(`<li class="${pass ? "ok" : "no"}">${pass ? "✓" : "✗"} ${esc(label)}</li>`);
+  });
+  c.bad.forEach(([pat, label]) => {
+    let hit = false;
+    try { hit = new RegExp(pat, "im").test(text); } catch (e) {}
+    if (hit) { anyBad = true; rows.push(`<li class="warn">! ${esc(label)}</li>`); }
+  });
+  const complete = ok === c.must.length && !anyBad;
+  const head = complete
+    ? `Looks complete — ${ok}/${c.must.length} requirements found`
+    : `${ok}/${c.must.length} requirements found`;
+  $("checkResult").hidden = false;
+  $("checkResult").innerHTML =
+    `<h4>${head}</h4><ul class="checklist">${rows.join("")}</ul>
+     <p class="checknote">Static check of the commands you typed — not a live system. Run them on a RHEL 9 / Rocky 9 machine to be certain.</p>`;
+}
+
+function toggleLearn() {
+  const p = $("learnPanel");
+  if (!p.innerHTML.trim()) p.innerHTML = byId(state.current).lesson;
+  p.hidden = !p.hidden;
+}
+
+function nextHint() {
+  const hints = byId(state.current).hints || [];
+  if (hintIdx >= hints.length) return;
+  const div = document.createElement("div");
+  div.className = "hint";
+  div.innerHTML = `<strong>Hint ${hintIdx + 1}:</strong> ${esc(hints[hintIdx])}`;
+  $("hintBox").appendChild(div);
+  hintIdx++;
+  if (hintIdx >= hints.length) $("hintBtn").disabled = true;
+}
+
+function openAnswer() {
+  const t = byId(state.current);
+  if (!t) return;
+  $("ansTitle").textContent = `Answer key — ${t.id} ${t.title}`;
+  $("ansBody").innerHTML = t.answer;
+  $("answerModal").hidden = false;
+  $("ansBody").scrollTop = 0;
+}
+
+function closeAnswer() {
+  $("answerModal").hidden = true;
+}
+
+let term = null;
+let fitAddon = null;
+let termWs = null;
+
+function termInit() {
+  term = new Terminal({
+    cursorBlink: true,
+    fontSize: 13,
+    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+    theme: { background: '#0d1117', foreground: '#e6edf3', cursor: '#7ee787' },
+    scrollback: 5000,
+  });
+  fitAddon = new FitAddon.FitAddon();
+  term.loadAddon(fitAddon);
+  term.open($("xterm"));
+  setTimeout(() => { try { fitAddon.fit(); } catch (e) {} }, 60);
+  termWs = new WebSocket(`ws://${location.host}/ws`);
+  termWs.binaryType = "arraybuffer";
+  termWs.onmessage = (e) => {
+    if (typeof e.data === "string") term.write(e.data);
+    else term.write(new Uint8Array(e.data));
+  };
+  termWs.onclose = () => {
+    termWs = null;
+    if (term) term.write("\r\n\x1b[33m[disconnected — click Reconnect]\x1b[0m\r\n");
+    $("termReconnect").hidden = false;
+  };
+  term.onData((d) => { if (termWs && termWs.readyState === 1) termWs.send(d); });
+  window.addEventListener("resize", () => { try { fitAddon.fit(); } catch (e) {} });
+}
+
+function openTerm() {
+  $("termModal").hidden = false;
+  if (location.protocol === "file:") {
+    $("xterm").innerHTML = '<div style="color:#e6edf3;font-family:ui-monospace,monospace;padding:18px;line-height:1.7">This terminal needs the local server.<br><br>Open <b>http://127.0.0.1:8000/</b><br><br>If it is not running: <code>./lab/server.sh</code></div>';
+    return;
+  }
+  if (!term) termInit();
+  else if (!termWs) termReconnect();
+  setTimeout(() => { try { fitAddon.fit(); } catch (e) {} }, 80);
+}
+
+function closeTerm() {
+  // Keep the shell and SSH session alive; just hide the panel.
+  $("termModal").hidden = true;
+}
+
+function termReconnect() {
+  if (termWs) { try { termWs.close(); } catch (e) {} termWs = null; }
+  if (term) { try { term.dispose(); } catch (e) {} term = null; fitAddon = null; }
+  $("xterm").innerHTML = "";
+  $("termReconnect").hidden = true;
+  openTerm();
+}
+
+function init() {
+  $("startBtn").onclick = startExam;
+  $("submitBtn").onclick = submitExam;
+  $("prevBtn").onclick = () => {
+    const i = TASKS.findIndex((t) => t.id === state.current);
+    if (i > 0) renderQuestion(TASKS[i - 1].id);
+  };
+  $("nextBtn").onclick = () => {
+    const i = TASKS.findIndex((t) => t.id === state.current);
+    if (i < TASKS.length - 1) renderQuestion(TASKS[i + 1].id);
+    else submitExam();
+  };
+  $("flagBtn").onclick = () => {
+    const id = state.current;
+    state.flags[id] = !state.flags[id];
+    save();
+    renderQuestion(id);
+  };
+  $("answer").oninput = (e) => {
+    const id = state.current;
+    state.answers[id] = e.target.value;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { save(); renderSidebar(); }, 250);
+  };
+  $("termBtn").onclick = openTerm;
+  $("termReconnect").onclick = termReconnect;
+  $("termClose").onclick = closeTerm;
+  $("termModal").addEventListener("click", (e) => {
+    if (e.target === $("termModal")) closeTerm();
+  });
+  $("checkBtn").onclick = checkAnswer;
+  $("learnBtn").onclick = toggleLearn;
+  $("hintBtn").onclick = nextHint;
+  $("answerBtn").onclick = openAnswer;
+  $("ansClose").onclick = closeAnswer;
+  $("answer").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      checkAnswer();
+    }
+  });
+  $("answerModal").addEventListener("click", (e) => {
+    if (e.target === $("answerModal")) closeAnswer();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("answerModal").hidden) closeAnswer();
+    if (!$("termModal").hidden) closeTerm();
+  });
+  $("resetBtn").onclick = resetExam;
+  $("resetBtn2").onclick = resetExam;
+
+  window.addEventListener("beforeunload", (e) => {
+    if (state.started && !state.submitted) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+
+  if (state.submitted) { renderSidebar(); showResults(); return; }
+  if (state.started) {
+    showQuestion(state.current || TASKS[0].id);
+    startTimer();
+    return;
+  }
+  show("start");
+  renderSidebar();
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+<div id="termModal" class="modal" hidden>
+  <div class="modal-card term-card">
+    <div class="modal-head">
+      <strong>Live terminal — root@servera</strong>
+      <span class="term-note">real Rocky 9 VM</span>
+      <button class="btn ghost" id="termReconnect" hidden>Reconnect</button>
+      <button class="btn ghost" id="termClose">Close</button>
+    </div>
+    <div id="xterm"></div>
+  </div>
+</div>
+<div id="answerModal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ansTitle">
+    <div class="modal-head">
+      <strong id="ansTitle">Answer key</strong>
+      <button class="btn ghost" id="ansClose">Close</button>
+    </div>
+    <div class="modal-body" id="ansBody"></div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EX200 — Memorize vs Understand</title>
+<style>
+  :root{--red:#ee0000;--ink:#151515;--muted:#6a6e73;--line:#d2d2d2}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f0f0f0;color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .top{background:#151515;color:#fff;padding:16px 26px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
+  .top h1{font-size:17px;margin:0}
+  .top .sub{color:#9a9a9a;font-size:12px}
+  .top a{color:#fff;text-decoration:none;border:1px solid #444;border-radius:6px;padding:6px 10px;font-size:12px}
+  .top .print{margin-left:auto;background:var(--red);border:0;color:#fff;border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:600}
+  main{max-width:1100px;margin:0 auto 70px;padding:24px 18px}
+  .intro{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:8px 0 16px;color:#444}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0;font-size:13.5px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+  .card h3{margin:0 0 6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .card ul{margin:0;padding-left:18px;font-size:13px}
+  .card li{margin:3px 0}
+  code{background:#eee;border:1px solid #ddd;border-radius:4px;padding:1px 4px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+  h2{font-size:19px;margin:24px 0 8px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left}
+  th{background:#f6f6f6;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:#555}
+  td.q{width:150px}
+  td.q span{font-size:11.5px;color:var(--muted)}
+  ul.memlist,ul.undlist{margin:0;padding-left:17px}
+  ul.memlist li{margin:2px 0}
+  ul.undlist li{margin:2px 0}
+  .how{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 20px;margin-top:18px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  @media print{
+    body{background:#fff}
+    .top,.top a,.print{display:none}
+    main{max-width:none;padding:0}
+    table{font-size:11px}
+    tr{break-inside:avoid}
+    .card{break-inside:avoid}
+  }
+</style></head><body>
+<header class="top">
+  <a href="/">← Simulator</a>
+  <div><h1>EX200 — Memorize vs Understand</h1><div class="sub">what to recall exactly · what to be able to explain</div></div>
+  <button class="print" onclick="window.print()">Print</button>
+</header>
+<main>
+  <div class="intro">
+    <strong>Memorize the interface. Understand the model.</strong>
+    The exam rewards both: you need exact syntax under time pressure, and you need to know
+    <em>why</em> a step exists so you can recover when a command fails or a detail changes.
+  </div>
+  <div class="legend">
+    <span><strong>📌 Memorize</strong> — recall the exact command, path, flag, port or number.</span>
+    <span><strong>🧠 Understand</strong> — explain it, predict what breaks, debug it.</span>
+  </div>
+
+  <h2>Quick sheet — the things worth pure memorization</h2>
+  <div class="grid">
+    <div class="card"><h3>Paths</h3><ul>
+      <li><code>/etc/yum.repos.d/</code></li>
+      <li><code>/etc/login.defs</code></li>
+      <li><code>/etc/sudoers.d/</code></li>
+      <li><code>/etc/chrony.conf</code></li>
+      <li><code>/etc/auto.master.d/</code></li>
+      <li><code>/etc/httpd/conf/httpd.conf</code></li>
+      <li><code>/etc/fstab</code></li>
+      <li><code>~/.config/systemd/user/</code></li>
+      <li><code>/var/spool/cron/</code></li>
+    </ul></div>
+    <div class="card"><h3>Commands</h3><ul>
+      <li><code>nmcli connection modify</code></li>
+      <li><code>useradd -G / -s /sbin/nologin</code></li>
+      <li><code>chmod 2770</code></li>
+      <li><code>find ... -exec ... {} \;</code></li>
+      <li><code>tar czf / cjf / cJf</code></li>
+      <li><code>semanage port -a -t http_port_t</code></li>
+      <li><code>firewall-cmd --permanent --add-port</code></li>
+      <li><code>lvextend -r -L</code></li>
+      <li><code>mkswap</code> · <code>swapon -a</code></li>
+    </ul></div>
+    <div class="card"><h3>Numbers</h3><ul>
+      <li><strong>3:00:00</strong> · 300 pts · pass <strong>210</strong></li>
+      <li><strong>2770</strong> setgid dir</li>
+      <li><strong>440</strong> sudoers drop-in</li>
+      <li><strong>8M</strong> extents · <strong>40</strong> extents = 320M</li>
+      <li><strong>512M</strong> swap</li>
+      <li><strong>8080</strong> httpd port</li>
+      <li><strong>PASS_MAX_DAYS 30</strong></li>
+      <li>cron <strong>30 17</strong> = 17:30</li>
+    </ul></div>
+  </div>
+
+  <h2>Per task</h2>
+  <table>
+    <thead><tr><th>Task</th><th>📌 Memorize</th><th>🧠 Understand</th></tr></thead>
+    <tbody><tr><td class="q"><b>Q1</b><br><span>Static networking</span></td><td><ul class="memlist"><li><code>nmcli connection show</code> to get the profile name.</li><li><code>nmcli connection modify &quot;&lt;name&gt;&quot; ipv4.method manual ipv4.addresses A/24 ipv4.gateway G ipv4.dns D</code></li><li><code>nmcli connection up &quot;&lt;name&gt;&quot;</code></li><li><code>hostnamectl set-hostname servera.lab.example.com</code></li><li>Files: <code>/etc/hostname</code>, <code>/etc/NetworkManager/system-connections/</code></li></ul></td><td><ul class="undlist"><li>The saved connection profile is the persistent config; the live interface is separate.</li><li><code>ip addr add</code> works now but disappears on reboot.</li><li>Manual method requires address, gateway and DNS together.</li><li><code>hostnamectl</code> writes <code>/etc/hostname</code>; it does not create DNS records.</li><li>Verify persistence on the profile, not just the running address.</li></ul></td></tr>
+<tr><td class="q"><b>Q2</b><br><span>Software repositories</span></td><td><ul class="memlist"><li>Directory: <code>/etc/yum.repos.d/</code> and a file ending in <code>.repo</code>.</li><li>Keys: <code>[section]</code>, <code>name=</code>, <code>baseurl=</code>, <code>enabled=1</code>, <code>gpgcheck=0</code>.</li><li><code>dnf clean all</code> then <code>dnf repolist</code>.</li></ul></td><td><ul class="undlist"><li><code>baseurl</code> must point at the directory that contains <code>repodata/</code>, not at <code>repodata</code>.</li><li>DNF caches metadata; <code>clean all</code> forces a refresh.</li><li><code>gpgcheck=1</code> needs the repo&#x27;s key imported first.</li><li>BaseOS and AppStream are separate repos; many packages live in AppStream.</li><li>A URL typo shows up as a 404 on <code>repomd.xml</code>.</li></ul></td></tr>
+<tr><td class="q"><b>Q3</b><br><span>Users and groups</span></td><td><ul class="memlist"><li><code>groupadd sysadmins</code></li><li><code>useradd -G sysadmins lisa</code> — <code>-G</code> is secondary.</li><li><code>useradd -s /sbin/nologin bob</code></li><li><code>passwd --stdin</code> (or <code>passwd</code>).</li><li>Verify with <code>id</code>, <code>getent passwd</code>, <code>getent group</code>.</li></ul></td><td><ul class="undlist"><li><code>-G</code> adds a supplementary group; <code>-g</code> changes the primary group.</li><li><code>nologin</code> blocks interactive login but the account can still own files and run services.</li><li>Most users get a private group with the same name (UPG).</li><li>Membership lives in <code>/etc/group</code>; <code>id</code> shows effective groups.</li><li>Existing sessions need a re-login to pick up new groups.</li></ul></td></tr>
+<tr><td class="q"><b>Q4</b><br><span>Specific UID</span></td><td><ul class="memlist"><li><code>useradd -u 2500 contractor</code></li><li>Check with <code>id contractor</code> or <code>getent passwd contractor</code>.</li></ul></td><td><ul class="undlist"><li>UIDs are the kernel&#x27;s identity; usernames are for humans.</li><li>Fixed UIDs matter for NFS, shared storage and audit rules.</li><li>If the UID is taken, <code>useradd</code> fails — check first.</li></ul></td></tr>
+<tr><td class="q"><b>Q5</b><br><span>Scheduled task</span></td><td><ul class="memlist"><li><code>crontab -u lisa -e</code></li><li><code>30 17 * * * /usr/bin/logger &quot;RHCSA practice&quot;</code></li><li><code>crontab -l -u lisa</code></li></ul></td><td><ul class="undlist"><li>Fields: minute, hour, day-of-month, month, day-of-week.</li><li><code>30 17</code> means 17:30; swapping them is invalid.</li><li>cron&#x27;s PATH is minimal; use absolute paths.</li><li>User crontabs live in <code>/var/spool/cron/</code>.</li><li>Output goes to logs/mail, not to your terminal.</li></ul></td></tr>
+<tr><td class="q"><b>Q6</b><br><span>Collaborative directory</span></td><td><ul class="memlist"><li><code>mkdir -p /shared/sysadmins</code></li><li><code>chgrp sysadmins /shared/sysadmins</code></li><li><code>chmod 2770 /shared/sysadmins</code></li><li>Verify: <code>ls -ld</code>, <code>stat -c &#x27;%a %G&#x27;</code>.</li></ul></td><td><ul class="undlist"><li>setgid (<code>2</code>) makes new files inherit the directory&#x27;s group.</li><li><code>770</code> gives owner and group rwx; others nothing.</li><li>The <code>s</code> in <code>drwxrws---</code> is the setgid bit.</li><li>Without setgid, new files get the creator&#x27;s primary group.</li><li>root bypasses permissions; that is expected.</li></ul></td></tr>
+<tr><td class="q"><b>Q7</b><br><span>Time synchronization</span></td><td><ul class="memlist"><li><code>/etc/chrony.conf</code>: <code>server &lt;host&gt; iburst</code> (or <code>pool</code>).</li><li><code>systemctl enable --now chronyd</code></li><li><code>chronyc sources -v</code>, <code>chronyc tracking</code>, <code>timedatectl</code>.</li></ul></td><td><ul class="undlist"><li>NTP corrects the clock gradually; <code>iburst</code> speeds the first exchange.</li><li><code>^*</code> is the selected source; <code>^+</code> is a candidate.</li><li>Time matters for Kerberos, TLS, logs and clusters.</li><li><code>enable</code> = boot persistence; <code>--now</code> = start immediately.</li></ul></td></tr>
+<tr><td class="q"><b>Q8</b><br><span>Find and copy</span></td><td><ul class="memlist"><li><code>find / -xdev -type f -user lisa -exec cp -a {} /root/lisa-files/ \\;</code></li><li><code>mkdir -p /root/lisa-files</code></li></ul></td><td><ul class="undlist"><li><code>-exec ... \\;</code> runs once per file; <code>+</code> batches arguments.</li><li><code>{}</code> is the current path; the escaped <code>;</code> ends the command.</li><li><code>-xdev</code> stays on one filesystem.</li><li><code>-user</code> matches the owner; <code>-name</code> matches the filename.</li><li><code>cp -a</code> preserves timestamps and permissions.</li></ul></td></tr>
+<tr><td class="q"><b>Q9</b><br><span>Text filtering</span></td><td><ul class="memlist"><li><code>grep -i http /etc/services &gt; /root/http-services</code></li><li>Compare: <code>diff &lt;(grep -i http /etc/services) /root/http-services</code>.</li></ul></td><td><ul class="undlist"><li>grep preserves input order; <code>sort</code> changes it.</li><li><code>&gt;</code> truncates the file; <code>&gt;&gt;</code> appends.</li><li><code>-i</code> means case-insensitive.</li><li><code>&lt;(command)</code> is process substitution — compare without a temp file.</li></ul></td></tr>
+<tr><td class="q"><b>Q10</b><br><span>Archives</span></td><td><ul class="memlist"><li><code>tar czf /root/etc.tar.gz /etc</code> — gzip.</li><li><code>tar cjf /root/etc.tar.bz2 /etc</code> — bzip2.</li><li><code>tar cJf /root/etc.tar.xz /etc</code> — xz (capital J).</li><li>List with <code>tar tf</code>.</li></ul></td><td><ul class="undlist"><li><code>c</code> create, <code>t</code> list, <code>x</code> extract.</li><li><code>z</code> gzip, <code>j</code> bzip2, <code>J</code> xz.</li><li>The extension is a convention, not enforcement; match the compressor.</li><li><code>tar tf</code> tests an archive without extracting it.</li></ul></td></tr>
+<tr><td class="q"><b>Q11</b><br><span>Automount</span></td><td><ul class="memlist"><li><code>/etc/auto.master.d/&lt;name&gt;.autofs</code>: <code>/home/guests /etc/auto.guests</code>.</li><li><code>/etc/auto.guests</code>: <code>remoteuser2 -rw,sync classroom.example.com:/home/guests/remoteuser2</code>.</li><li><code>systemctl enable --now autofs</code>.</li><li>Verify: <code>findmnt /home/guests/remoteuser2</code>.</li></ul></td><td><ul class="undlist"><li>autofs mounts on access and unmounts when idle.</li><li>The master file maps a mount point to a map file; the map maps a key to a source.</li><li>Do not create the mount point by hand; autofs does.</li><li><code>-rw</code> is an NFS mount option.</li><li>The first access to the path triggers the mount.</li></ul></td></tr>
+<tr><td class="q"><b>Q12</b><br><span>Password aging</span></td><td><ul class="memlist"><li><code>/etc/login.defs</code>: <code>PASS_MAX_DAYS 30</code>.</li><li>Verify with <code>chage -l &lt;user&gt;</code>.</li></ul></td><td><ul class="undlist"><li><code>login.defs</code> sets defaults for new users only.</li><li><code>chage</code> changes aging for one existing user.</li><li><code>/etc/shadow</code> stores the hash and aging fields.</li><li>Prove it by creating a test user and checking <code>chage -l</code>.</li></ul></td></tr>
+<tr><td class="q"><b>Q13</b><br><span>Shell script</span></td><td><ul class="memlist"><li><code>#!/bin/bash</code></li><li><code>find /var -type f -size +10M -exec cp -a {} /root/bigfiles/ \\;</code></li><li><code>chmod +x /root/findbig.sh</code></li></ul></td><td><ul class="undlist"><li><code>+10M</code> means larger than 10 MB; <code>10M</code> means exactly 10 MB.</li><li>The executable bit is required to run the script directly.</li><li><code>bash -n</code> checks syntax without running.</li><li>Quote paths in loops; spaces break unquoted variables.</li></ul></td></tr>
+<tr><td class="q"><b>Q14</b><br><span>sudo</span></td><td><ul class="memlist"><li><code>/etc/sudoers.d/&lt;name&gt;</code> — no dot in the filename.</li><li><code>%ops ALL=(ALL) NOPASSWD: ALL</code></li><li><code>chmod 440 /etc/sudoers.d/&lt;name&gt;</code></li><li><code>visudo -cf /etc/sudoers.d/&lt;name&gt;</code></li></ul></td><td><ul class="undlist"><li><code>%</code> means group; no <code>%</code> means user.</li><li><code>NOPASSWD</code> skips the password prompt.</li><li>sudo ignores drop-ins with a dot in the name or bad mode.</li><li>A syntax error in sudoers can lock you out; always validate.</li></ul></td></tr>
+<tr><td class="q"><b>Q15</b><br><span>Rootless container image</span></td><td><ul class="memlist"><li><code>loginctl enable-linger devuser</code></li><li><code>podman build -t webapp .</code></li><li><code>podman images</code></li></ul></td><td><ul class="undlist"><li>Rootless podman stores images per user.</li><li>Linger starts the user&#x27;s systemd session at boot.</li><li>The build context is the directory containing the Containerfile (<code>.</code>).</li><li>Build as the user who will run the service.</li></ul></td></tr>
+<tr><td class="q"><b>Q16</b><br><span>Rootless container as a service</span></td><td><ul class="memlist"><li><code>podman run -d --name webapp -v /opt/in:/opt/incoming:Z -v /opt/out:/opt/outgoing:Z localhost/webapp</code></li><li><code>~/.config/systemd/user/</code></li><li><code>podman generate systemd --name webapp --files --new</code></li><li><code>systemctl --user daemon-reload</code></li><li><code>systemctl --user enable --now container-webapp</code></li></ul></td><td><ul class="undlist"><li>User units run under the user&#x27;s systemd instance, not PID 1.</li><li>Linger is required for boot-time user services.</li><li><code>:Z</code> relabels the bind mount for SELinux.</li><li><code>--new</code> makes the unit create and remove the container.</li><li>Remove the manual container to avoid a name conflict.</li><li>Quadlet is the newer alternative to <code>podman generate systemd</code>.</li></ul></td></tr>
+<tr><td class="q"><b>Q17</b><br><span>Tuned</span></td><td><ul class="memlist"><li><code>dnf install tuned</code></li><li><code>systemctl enable --now tuned</code></li><li><code>tuned-adm recommend</code></li><li><code>tuned-adm profile &lt;name&gt;</code></li><li><code>tuned-adm active</code></li></ul></td><td><ul class="undlist"><li>A tuned profile is a bundle of kernel and I/O settings.</li><li>The recommendation depends on the platform (VM vs bare metal).</li><li>There is no single best profile; use the recommendation.</li></ul></td></tr>
+<tr><td class="q"><b>Q18</b><br><span>Web server on a non-standard port</span></td><td><ul class="memlist"><li><code>/etc/httpd/conf/httpd.conf</code>: <code>Listen 8080</code>.</li><li><code>semanage port -a -t http_port_t -p tcp 8080</code></li><li><code>firewall-cmd --permanent --add-port=8080/tcp</code></li><li><code>firewall-cmd --reload</code></li><li><code>systemctl enable --now httpd</code></li></ul></td><td><ul class="undlist"><li>SELinux port labels control which ports a service may bind.</li><li>File contexts (<code>httpd_sys_content_t</code>) are separate from port labels.</li><li><code>--permanent</code> needs <code>--reload</code> to take effect.</li><li>Open both SELinux and the firewall; missing one blocks access.</li><li><code>/var/www/html</code> is already labeled; do not change it.</li></ul></td></tr>
+<tr><td class="q"><b>Q19</b><br><span>Root password recovery</span></td><td><ul class="memlist"><li><code>rd.break</code></li><li><code>mount -o remount,rw /sysroot</code></li><li><code>chroot /sysroot</code></li><li><code>passwd root</code></li><li><code>touch /.autorelabel</code></li></ul></td><td><ul class="undlist"><li><code>rd.break</code> stops in the initramfs before switch-root.</li><li><code>/sysroot</code> is the real root, mounted read-only at that point.</li><li><code>chroot</code> changes the root; <code>passwd</code> edits the real shadow file.</li><li><code>/.autorelabel</code> makes SELinux relabel on boot; without it login can be denied.</li><li>The relabel reboot takes time; do not interrupt it.</li></ul></td></tr>
+<tr><td class="q"><b>Q20</b><br><span>LVM with custom extent size</span></td><td><ul class="memlist"><li><code>fdisk /dev/vdb</code>: <code>n</code>, <code>t</code>, <code>8e</code>, <code>w</code>.</li><li><code>pvcreate /dev/vdb1</code></li><li><code>vgcreate -s 8M datavg /dev/vdb1</code></li><li><code>lvcreate -l 40 -n webvol datavg</code></li><li><code>mkfs.ext4 /dev/datavg/webvol</code></li><li>fstab: <code>UUID=... /mnt/webvol ext4 defaults 0 0</code>; <code>mount -a</code>.</li></ul></td><td><ul class="undlist"><li>LVM layers: PV → VG → LV.</li><li>Extent size is fixed when you create the VG.</li><li><code>-l</code> counts extents; <code>-L</code> is a size.</li><li>40 extents × 8 MB = 320 MB.</li><li>Use UUIDs in fstab; device names can change.</li><li><code>mount -a</code> tests fstab without rebooting.</li></ul></td></tr>
+<tr><td class="q"><b>Q21</b><br><span>Extend a logical volume</span></td><td><ul class="memlist"><li><code>lvextend -r -L 200M /dev/vg/myvol</code></li><li><code>lvs</code>, <code>df -h</code>.</li><li>ext4: <code>resize2fs</code>; XFS: <code>xfs_growfs</code>.</li></ul></td><td><ul class="undlist"><li><code>-L 200M</code> sets the total size; <code>+200M</code> adds to it.</li><li><code>-r</code> resizes the filesystem in the same step.</li><li>XFS grows only while mounted; ext4 can grow unmounted.</li><li>Grow the LV first, then the filesystem.</li></ul></td></tr>
+<tr><td class="q"><b>Q22</b><br><span>Swap</span></td><td><ul class="memlist"><li><code>fdisk /dev/vdb</code>: <code>n</code>, <code>+512M</code>, <code>t</code>, <code>82</code>, <code>w</code>.</li><li><code>mkswap /dev/vdb2</code></li><li><code>swapon -a</code></li><li>fstab: <code>UUID=... none swap defaults 0 0</code>.</li><li><code>swapon --show</code>, <code>free -h</code>.</li></ul></td><td><ul class="undlist"><li>Swap is disk used as slow RAM.</li><li>The partition type and the <code>mkswap</code> signature both matter.</li><li>fstab makes it persistent; <code>swapon -a</code> activates it.</li><li>Prefer UUID over device names in fstab.</li></ul></td></tr></tbody>
+  </table>
+
+  <div class="how">
+    <h2 style="margin-top:0">How to test yourself</h2>
+    <ol>
+      <li><strong>Blank-page recall.</strong> Close everything and write the command. Then check. If you can't write it, it's not memorized.</li>
+      <li><strong>Teach-back.</strong> Explain why each step exists to someone (or a rubber duck). If you stall, you memorized without understanding.</li>
+      <li><strong>Break it.</strong> Change one flag and predict the failure. <code>-L</code> vs <code>-l</code>, <code>-g</code> vs <code>-G</code>, <code>z</code> vs <code>J</code>, <code>--permanent</code> without <code>--reload</code>.</li>
+      <li><strong>Under the clock.</strong> Do a full 3-hour run with the answer sheet closed. Time pressure is part of the exam.</li>
+    </ol>
+  </div>
+  <p style="margin-top:18px;color:#666;font-size:13px">Answers in order: <a href="/EX200-answers-in-order.html">open the sheet</a> · Back to the <a href="/">simulator</a></p>
+</main>
+</body></html>

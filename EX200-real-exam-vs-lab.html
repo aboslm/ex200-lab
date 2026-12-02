@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EX200 — Real exam vs this lab</title>
+<style>
+  :root{--red:#ee0000;--ink:#151515;--muted:#6a6e73;--line:#d2d2d2;--ok:#3e8635;--warn:#c58c00;--no:#c9190b}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f0f0f0;color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .top{background:#151515;color:#fff;padding:16px 26px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
+  .top h1{font-size:17px;margin:0}
+  .top .sub{color:#9a9a9a;font-size:12px}
+  .top a{color:#fff;text-decoration:none;border:1px solid #444;border-radius:6px;padding:6px 10px;font-size:12px;margin-left:auto}
+  main{max-width:980px;margin:0 auto 70px;padding:24px 18px}
+  h1.page{font-size:28px;letter-spacing:-.4px;margin:8px 0 6px}
+  .lead{color:#555;font-size:16px;margin:0 0 14px}
+  .note{background:#fff8e1;border:1px solid #f0d58c;border-radius:8px;padding:12px 16px;margin:14px 0;color:#5a4500;font-size:14px}
+  h2{font-size:20px;margin:28px 0 8px;letter-spacing:-.2px}
+  h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:18px 0 6px}
+  p{margin:8px 0}
+  ol,ul{padding-left:24px}
+  li{margin:6px 0}
+  code{background:#eee;border:1px solid #ddd;border-radius:4px;padding:1px 5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+  pre.mock{background:#0d1117;color:#c9d1d9;padding:16px;border-radius:8px;overflow:auto;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13.5px;margin:12px 0}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#f6f6f6;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:#555}
+  tr:last-child td{border-bottom:0}
+  .badge{display:inline-block;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
+  .badge.ok{background:#e7f4e6;color:#1e5b1a;border:1px solid #b7dfb4}
+  .badge.warn{background:#fff4d6;color:#7a5600;border:1px solid #efd28a}
+  .badge.no{background:#fde8e8;color:#a30000;border:1px solid #f5c2c2}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 4px;font-size:13px;color:#444}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px}
+  .card h3{margin-top:0}
+  @media (max-width:760px){.two{grid-template-columns:1fr}}
+  @media print{.top,.top a{display:none}body{background:#fff}main{max-width:none}table{break-inside:auto}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>EX200 — Real exam vs this lab</h1><div class="sub">honest fidelity map</div></div>
+  <a href="/">← Simulator</a>
+</header>
+<main>
+  <h1 class="page">What you'll face in the real EX200 — and what this lab reproduces</h1>
+  <p class="lead">The real exam is a proctored, browser-delivered, hands-on exam on live RHEL systems. This page maps every part of it to what you have here.</p>
+
+  <div class="note"><strong>One honest limitation:</strong> I can't show you the actual Red Hat portal or the real questions — they are under NDA and copyrighted. What follows is an accurate description of the public format, plus a clear mark of what this practice setup does and does not reproduce.</div>
+
+  <h2>Exam day: what is in front of you</h2>
+  <ol>
+    <li><strong>Check-in.</strong> Remote proctoring: ID check, room scan, screen share. Closed book, no notes, no second monitor.</li>
+    <li><strong>Exam portal.</strong> A browser window with the instructions, a question list, and a <strong>3:00:00</strong> countdown.</li>
+    <li><strong>Two systems.</strong> <code>servera</code> and <code>serverb</code>, RHEL 9, reached from the portal (console or SSH).</li>
+    <li><strong>About 20 performance tasks.</strong> No multiple choice. <strong>300 points, 210 to pass.</strong></li>
+    <li><strong>You work on the live systems.</strong> No internet. <code>man</code> pages and local docs only.</li>
+    <li><strong>Submit.</strong> The score report arrives later; you do not see per-task results at the end.</li>
+  </ol>
+
+  <h3>Rough layout of the real exam window</h3>
+  <pre class="mock">┌──────────────────────────────────────────────────────────────────┐
+│  EX200 · Candidate: you                         ⏱  02:47:13      │
+├───────────────────┬──────────────────────────────────────────────┤
+│  Q1  networking   │  Task text: configure ...                     │
+│  Q2  repos        │                                               │
+│  Q3  users        │  ┌─────────────────────────────────────────┐  │
+│  Q4  ...          │  │  terminal / console on servera          │  │
+│  ...              │  │  [root@servera ~]# █                    │  │
+│  Q19 root reset   │  └─────────────────────────────────────────┘  │
+│  Q20 LVM          │                                               │
+│  Q21 extend       │  [ Servera ]  [ Serverb ]                     │
+│  Q22 swap         │                                               │
+└───────────────────┴──────────────────────────────────────────────┘
+   The exact portal layout may differ; the pieces above are the ones
+   you will actually use: question list, task text, timer, terminals.</pre>
+
+  <h2>Fidelity map</h2>
+  <div class="legend">
+    <span><span class="badge ok">✅</span> same</span>
+    <span><span class="badge warn">⚠️</span> adapted / close</span>
+    <span><span class="badge no">❌</span> not included</span>
+  </div>
+  <table>
+    <thead><tr><th>Element</th><th>Real EX200</th><th>This lab</th><th>Mark</th></tr></thead>
+    <tbody>
+      <tr><td>Time limit</td><td>3 hours</td><td>3-hour countdown in the simulator</td><td><span class="badge ok">✅</span></td></tr>
+      <tr><td>Scoring</td><td>300 points, pass 210</td><td>Same</td><td><span class="badge ok">✅</span></td></tr>
+      <tr><td>Format</td><td>Performance tasks, no multiple choice</td><td>22 performance tasks + a real terminal</td><td><span class="badge ok">✅</span></td></tr>
+      <tr><td>Question wording</td><td>Real, NDA-protected</td><td>Original mock on the same objectives</td><td><span class="badge warn">⚠️</span></td></tr>
+      <tr><td>Operating system</td><td>RHEL 9</td><td>Rocky 9 (RHEL-compatible rebuild)</td><td><span class="badge warn">⚠️</span></td></tr>
+      <tr><td>Systems</td><td>Two: servera + serverb</td><td>One: servera</td><td><span class="badge no">❌</span></td></tr>
+      <tr><td>Access</td><td>Exam portal + console/SSH</td><td>Browser page + embedded real terminal</td><td><span class="badge warn">⚠️</span></td></tr>
+      <tr><td>Exact portal UI</td><td>Red Hat remote exam portal</td><td>Custom mock with the same pieces</td><td><span class="badge no">❌</span></td></tr>
+      <tr><td>Internet</td><td>None</td><td>Available (needed for packages)</td><td><span class="badge no">❌</span></td></tr>
+      <tr><td>Repositories</td><td>Local <code>content.example.com</code></td><td>Public Rocky mirrors</td><td><span class="badge warn">⚠️</span></td></tr>
+      <tr><td>NTP</td><td><code>classroom.example.com</code></td><td><code>pool.ntp.org</code></td><td><span class="badge warn">⚠️</span></td></tr>
+      <tr><td>NFS / autofs</td><td>External NFS server</td><td>The VM exports to itself; autofs really mounts</td><td><span class="badge warn">⚠️</span></td></tr>
+      <tr><td>Static networking</td><td>You configure servera</td><td>QEMU NAT; <strong>do not change the IP</strong></td><td><span class="badge warn">⚠️</span></td></tr>
+      <tr><td>Root password reset</td><td>On serverb, via GRUB</td><td>Not included (needs a second system + console)</td><td><span class="badge no">❌</span></td></tr>
+      <tr><td>SELinux + firewalld</td><td>Enforcing / enabled</td><td>Enforcing / enabled</td><td><span class="badge ok">✅</span></td></tr>
+      <tr><td><code>vim</code> missing, <code>vi</code> works</td><td>Yes</td><td>Yes (<code>vim-enhanced</code> removed)</td><td><span class="badge ok">✅</span></td></tr>
+      <tr><td>LVM / swap</td><td>Second disk</td><td><code>/dev/vdb</code>, plus <code>vg/myvol</code> on <code>/dev/vdc</code></td><td><span class="badge ok">✅</span></td></tr>
+      <tr><td>Rootless podman + systemd user services</td><td>Yes</td><td>Yes, including linger</td><td><span class="badge ok">✅</span></td></tr>
+      <tr><td>Retakes / snapshots</td><td>One attempt per booking</td><td><code>./lab/reset.sh</code> rebuilds in minutes</td><td><span class="badge ok">✅</span></td></tr>
+      <tr><td>Proctoring / ID</td><td>Yes</td><td>None</td><td><span class="badge no">❌</span></td></tr>
+    </tbody>
+  </table>
+
+  <h2>What this lab does not include</h2>
+  <ul>
+    <li><strong>serverb and the root-password recovery task.</strong> That needs a second VM and a bootloader console. Practice it from the answer key.</li>
+    <li><strong>The real questions.</strong> The mock covers the same objectives in the same style, but the wording is original.</li>
+    <li><strong>The real portal and proctoring.</strong> This is a custom mock of the pieces you use, not Red Hat's UI.</li>
+    <li><strong>No-internet enforcement.</strong> The VM has internet so <code>dnf</code> can install packages. In the real exam you get a local repo instead.</li>
+    <li><strong>Static networking on servera.</strong> The VM is on QEMU NAT (<code>10.0.2.15</code>); changing it cuts your terminal.</li>
+    <li><strong>A RHEL subscription.</strong> Rocky 9 is a compatible rebuild, not RHEL.</li>
+  </ul>
+
+  <h2>What transfers 1:1</h2>
+  <div class="two">
+    <div class="card">
+      <h3>Skills</h3>
+      <ul>
+        <li>Users, groups, sudo, passwords, cron</li>
+        <li>Permissions, setgid, collaborative directories</li>
+        <li>Repos, packages, systemd services</li>
+        <li>SELinux ports and contexts, firewalld</li>
+        <li>LVM: PV/VG/LV, custom extents, resize</li>
+        <li>Swap, ext4, fstab persistence</li>
+        <li>Rootless podman, user services, linger</li>
+        <li>NFS/autofs, chrony, find/grep/tar, scripts</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Habits the exam actually grades</h3>
+      <ul>
+        <li>Make it persistent, then reboot and check</li>
+        <li>Verify with <code>systemctl status</code>, <code>ss</code>, <code>curl</code>, <code>findmnt</code>, <code>getenforce</code></li>
+        <li>Read the exact requirement; partial credit exists</li>
+        <li>Do the unblocking tasks first (repos, network, time)</li>
+        <li>Don't spend 20 minutes on a 5-point task</li>
+        <li>Leave time to re-check everything</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>How to rehearse the real thing here</h2>
+  <ol>
+    <li>Open the simulator and press <strong>Start exam</strong>. Do not pause the timer.</li>
+    <li>Read a task, run it in <strong>Live terminal</strong>, verify it there, move on.</li>
+    <li>Do not open the answer key until the timer ends.</li>
+    <li>At the end, run <code>LAB=1 /root/grade.sh</code> in the terminal and score yourself.</li>
+    <li>Run <code>./lab/reset.sh</code> and repeat until you finish with time left.</li>
+  </ol>
+
+  <p style="margin-top:22px;color:#666;font-size:13px">Back to the <a href="/">simulator</a> · All answers: <a href="/EX200-answers-in-order.html">in order</a></p>
+</main>
+</body>
+</html>
